@@ -1058,6 +1058,48 @@
                   </ul>
                 </div>
               </details>
+              <details class="dp-run" id="dp-data-reallook">
+                <summary><span class="dp-run__name">真机外观（real look）</span><span class="dp-run__meta">11-22 – 11-25 · 数据渲染 · 用真机记录拟合相机和材质，留出一天</span><span class="dp-run__result">dp30：2/3 真机外观；dp31：全部</span></summary>
+                <div class="dp-run__note">
+                  <p>先测视觉上的过拟合：同一组 50 个测试场景换成训练里从没见过的打光（扫描环境光重新打光，带阴影），dp28 / dp29 的成功率掉一半以上（见 <a href="#dp-test">测试</a> 的打光对照）；而且 30 万 → 50 万步在普通渲染上的提升（dp29 33 → 42）在新打光下没有出现（20 → 19）：后面的提升大多只对训练用的那种渲染有效。所以不再接着训，改成让渲染更像真机。</p>
+                </div>
+                <div class="page-prose__table">
+                  <table>
+                    <thead>
+                      <tr><th scope="col">改动</th><th scope="col">内容</th><th scope="col">为什么 / 效果</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>真机和仿真的差别<br><span class="speed-use">11-22</span></td><td>用服务端存下的真机查询（11-13 到 11-21，89 次运行，每次 ≥ 3 个查询）按记录里的关节角把仿真摆到同一姿态，逐像素比：整体亮度稳定（顶部均值 89–98）；真机顶部画面更朦胧、对比度低、有反光；手掌白色（仿真米色），指尖橙色饱和（仿真是黄条纹）；腕部画面背景是实验室的杂物（仿真是灰色空白）和现在的桌面（扫描里还有旧胶带线）；腕部相机自动曝光</td><td>差别不在全局光照，在相机响应、材质和桌面</td></tr>
+                      <tr><td>拟合<br><span class="speed-use">11-22，train/dp/real_look.py</span></td><td>材质：指尖 (0.993, 0.596, 0.276)、连接件 (0.575, 0.558, 0.536)；相机响应 = 每帧亮度（右腕 0.56–1.27）× 相机颜色（中位数 ± 半个标准差）；顶部相机的桌面底图按天取中位数（每次运行单独取会把杆留成残影），手臂按当天拟合的相机遮掉、空洞用同组其他天补再修补；噪声顶部 1.2、腕部 0.8；打光 0.5 倍阴影。11-21 那天整天留出不参与拟合，只用来评测</td><td>真机顶部相机比 10-09 的标定偏约 (−0.75, −1.4, −0.7)°，在相机随机化范围内，只用来投影底图；相机位姿仍用标定 + wide 随机化（用户）</td></tr>
+                      <tr><td>dp30 的数据<br><span class="speed-use">11-23</span></td><td>clean 贴胶带版 1069 条里 2/3（711 条）按真机外观重新渲染，其余 1/3 保留原来的渲染；去掉静止帧后 55.3 万步。渲染约 4.7 h</td><td>第一次渲染跑了 3 份就停下：柱子周围的底图有锯齿空洞、手臂在底图里留下“烟”、腕部画面有一条深色阴影带 → 改了底图和阴影强度后重渲染</td></tr>
+                      <tr><td>dp31 的数据<br><span class="speed-use">11-25</span></td><td>全部 1069 条都用真机外观：沿用 dp30 的 710 条（核对选择 0 处不一致），另外 359 条重新渲染</td><td>和 dp30 成对比较：只差有没有那 1/3 普通渲染（结果见 <a href="#dp-train-dp31">dp31</a>）</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="dp-run__note dp-run__note--end">
+                  <p>评测时“留出日真机外观”= 同样的 50 个测试场景，用留出那一天（11-21）的桌面底图和相机响应渲染；材质、打光和噪声模型是和训练共用的。腕部画面里的桌面没有换成真机的（还是扫描的浅色桌面），这一点后来在真机上出了问题（见 <a href="#dp-real-dp30">dp30 真机</a>）。</p>
+                </div>
+              </details>
+              <details class="dp-run" id="dp-data-lab">
+                <summary><span class="dp-run__name">实验室的两样东西 + 指缝相机</span><span class="dp-run__meta">11-26 · 数据生成 · dpl1 · 24" 杆和 2 m 网线</span><span class="dp-run__result">24" 杆 540 条，2 m 网线 561 条</span></summary>
+                <div class="dp-run__note">
+                  <p>只生成真机上要用的两样东西：24 英寸、7 mm 的红橙色塑料杆和 2 m 的绿色网线（不要 30 cm 的杆），柱子大多是橙色（也有白色）。专家用 clean 版本，桌面抓取都在同一个固定高度（指尖离调平后的桌面 0.8 mm）；示范里没有犹豫、重复和静止帧，扰动和以前一样。训练的输入改成 5 路图像（用户）：顶部 + 两个腕部 RGB + 两个指缝相机；不要柱子相机，不要辅助输出，每次执行 6 步。真机上的结果见 <a href="#dp-real-dpl1">dpl1 · 实验室杆和网线</a>，训练见 <a href="#dp-train-dpl1">dpl1</a>。</p>
+                </div>
+                <div class="page-prose__table">
+                  <table>
+                    <thead>
+                      <tr><th scope="col">改动</th><th scope="col">内容</th><th scope="col">为什么 / 效果</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>两种物体</td><td>train/wrap/scenes.py 的 RANGES_LAB_RODS：rod24 / net2m 各自的长度、直径 6.5–7.5 mm、EI、κ<sub>s</sub>、密度；网线不在线头附近抓，插头不建模。颜色从真机记录里拟合：杆 (0.97, 0.33, 0.03)，网线 (0.28, 0.65, 0.46)，橙色柱子 (1.0, 0.62, 0.22) 占 80%</td><td>真机上只用这两样东西，数据集中在它们身上</td></tr>
+                      <tr><td>指缝相机</td><td>腕部 D405 的画面转向指尖的 TCP、放大 2.5 倍（焦距是 320 px 腕部画面的 2.5 倍，406 px），192×192；真机端 dp_run 用同一个针孔把腕部画面重映射过去（误差 &lt; 0.5 px）</td><td>看清杆在两指之间的位置；腕部画面里指尖只占一小块</td></tr>
+                      <tr><td>执行噪声在桌面抓取时淡出</td><td>桌面抓取下降和合爪的那段，执行噪声在 0.4 s 内淡出，抓完再淡入</td><td>固定高度下 0.3° 的关节噪声让手偏 2–3 mm：带噪声的 2 m 网线 7/7 在第一次抓取的预测里就失败（杆在 TCP 外 2 mm）</td></tr>
+                      <tr><td>搬运时线放在 R 后面</td><td>搬运的避让原来把整根线摆在锚点切线上 → 只摆 R 前面的部分（placed_behind 0.35）</td><td>2 m 网线 R 后面那 1.4 m 穿过 R 的手臂，触发空中重抓，线掉下 22 cm</td></tr>
+                      <tr><td>生成</td><td>11-26，RTX PRO 6000 / L40S 共 7 个 pod：24" 杆 540 条（15:16 UTC 停），2 m 网线 561 条（约 17:25 停），合计 1101 条（31 GB）；1/3 普通渲染、2/3 真机外观，同 dp30</td><td>速度：24" 杆约 50 条/h（一个 pod 20 个进程），2 m 网线每个 pod 约 10 条/h。两个 pod 的后处理因为 MPS 坏了失败，重跑后 18:36 UTC 数据就绪</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </details>
             </div>
 
             <h5>Train</h5>
@@ -1529,25 +1571,66 @@
                 </div>
               </details>
 
-              <details class="dp-run">
-                <summary><span class="dp-run__name">dp28 · 去掉状态扰动</span><span class="dp-run__train">已训 2 h 20 min · RTX PRO 6000</span><span class="dp-run__meta">11-20 · 从头 10 万步 · dp27 的数据 · 不加噪声和丢弃</span><span class="dp-run__result">训练中（4.8 万步）</span></summary>
+              <details class="dp-run" id="dp-train-dp28">
+                <summary><span class="dp-run__name">dp28 · 去掉状态扰动</span><span class="dp-run__train">约 25 h 40 min（10 万步 × 5 段）· RTX PRO 6000</span><span class="dp-run__meta">11-20 – 11-22 · 从头 10 万步，续训到 50 万 · dp27 的数据 · 不加噪声和丢弃</span><span class="dp-run__result">e50：40 万步 39/50</span></summary>
                 <div class="page-prose__table">
                   <table>
                     <tbody>
-                      <tr><th scope="row">修改</th><td>dp27 的数据（vis2 去掉静止帧），去掉全部状态噪声和丢弃（dp25 已经说明它们没用）；杆参数输入的噪声照旧，和 dp23 同一套训练设置</td></tr>
-                      <tr><th scope="row">进度</th><td>11-20 18:37 UTC 开始，20:57 到 4.8 万步（0.17 s/步，约 23:25 UTC 训完）。12 个场景：1 万步 0/12、2 万步 3/12（dp27 0/12、2/12；dp26 1/12、0/12），3 万、4 万步在跑；验证改用 RTX 5090 和 A40（RTX PRO 6000 太贵）</td></tr>
+                      <tr><th scope="row">修改</th><td>dp27 的数据（vis2 去掉静止帧），去掉全部状态噪声和丢弃（dp25 已经说明它们没用）；杆参数输入的噪声照旧，和 dp23 同一套训练设置。10 万步后按用户要求每次续训 10 万步（余弦学习率重新排到新的终点：20 万步时约 2.5e-5，40 万步时约 9.5e-6）</td></tr>
+                      <tr><th scope="row">结果</th><td>30 个验证场景：10 万 18、20 万 20、30 万 19、40 万 21、50 万 24（逐 1 万步见 <a href="#dp-val">验证</a>）。modes 场景 e50：10 万 25、20 万 35、30 万 36、40 万 <strong>39</strong>、50 万 37（40 万步粗杆 8/8）。10 万步时桌面阶段已经修好（绕之前失败 6 个，dp27 12 个），剩下 13 个停在柱子旁不到半圈</td></tr>
+                      <tr><th scope="row">问题</th><td>L 的空中重抓（杆在 60 mm 以内才算一次）30 万步只中 18/47：没中的 29 次全在 ≥ 11 mm 的粗杆上，手停得太“浅”（杆在指尖外 8–24 mm，沿工具轴），指令本身就偏，不是时机、杆在动或手臂滞后；辅助头在这些时候 77–93% 说“杆已在 8 mm 内”（真值 0–6%）——腕部 RGB 在深度方向判断错。新打光下成功率掉到 8 / 12 / 14（10 / 30 / 50 万步，普通渲染 25 / 36 / 37）。真机见 <a href="#dp-real-dp28">dp28 / dp29 真机</a></td></tr>
                     </tbody>
                   </table>
                 </div>
               </details>
 
-              <details class="dp-run">
-                <summary><span class="dp-run__name">dp29 · clean 去掉静止帧</span><span class="dp-run__train">已训 1 h 40 min · RTX PRO 6000</span><span class="dp-run__meta">11-20 · 从头 10 万步 · clean 贴胶带版去掉静止帧（80.8%）· 不加状态扰动</span><span class="dp-run__result">训练中（3.2 万步）</span></summary>
+              <details class="dp-run" id="dp-train-dp29">
+                <summary><span class="dp-run__name">dp29 · clean 去掉静止帧</span><span class="dp-run__train">约 27 h 40 min（10 万步 × 5 段）· RTX PRO 6000</span><span class="dp-run__meta">11-20 – 11-22 · 从头 10 万步，续训到 50 万 · clean 贴胶带版去掉静止帧（80.8%）· 不加状态扰动</span><span class="dp-run__result">e50：50 万步 42/50（RGB 里最好）</span></summary>
                 <div class="page-prose__table">
                   <table>
                     <tbody>
-                      <tr><th scope="row">修改</th><td>dp23 的数据（clean 贴胶带版 1069 条）同样去掉静止帧，不加状态扰动：和 dp28 只差专家（clean 按真值对准，vis2 按图像）</td></tr>
-                      <tr><th scope="row">进度</th><td>11-20 19:17 UTC 开始，20:57 到 3.2 万步（0.19 s/步，约 11-21 00:35 UTC 训完）；1–3 万步的验证在 3 台 A40 上跑</td></tr>
+                      <tr><th scope="row">修改</th><td>dp23 的数据（clean 贴胶带版 1069 条）同样去掉静止帧，不加状态扰动：和 dp28 只差专家（clean 按真值对准，vis2 按图像）；续训同 dp28</td></tr>
+                      <tr><th scope="row">结果</th><td>30 个验证场景：10 万 14、20 万 23、25 万 25、30 万 19、40 万 20、50 万 21。modes 场景 e50：10 万 27、20 万 31、30 万 33、40 万 38、50 万 <strong>42</strong>（双手都抓住 48、细杆 27/31、长线 11/11、粗杆 4/8）：所有 DP 里最高（dp21 带深度 38，dp22 37）</td></tr>
+                      <tr><th scope="row">问题</th><td>后面的提升只在训练用的那种渲染上：新打光下 10 / 30 / 50 万步 14 / 20 / 19（普通渲染 27 / 33 / 42），留出日真机外观 30 万 14/50、50 万 21/50 → 改做 <a href="#dp-data-reallook">真机外观</a> 的数据（dp30）。粗杆的空中重抓同 dp28</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+
+              <details class="dp-run" id="dp-train-dp30">
+                <summary><span class="dp-run__name">dp30 · 2/3 真机外观</span><span class="dp-run__train">约 28 h 40 min（30 万 + 续训 20 万）· RTX PRO 6000</span><span class="dp-run__meta">11-23 – 11-24 · 从头 30 万步，续训到 50 万 · clean 贴胶带版，2/3 按真机外观重渲染</span><span class="dp-run__result">留出日真机外观 39/50（30 万步）</span></summary>
+                <div class="page-prose__table">
+                  <table>
+                    <tbody>
+                      <tr><th scope="row">修改</th><td>dp29 的数据和设置，其中 2/3 的示范换成 <a href="#dp-data-reallook">真机外观</a> 的渲染；一开始就训 30 万步（余弦学习率排到 30 万），带两个辅助头（圈数、杆在手里）</td></tr>
+                      <tr><th scope="row">结果</th><td>留出日真机外观的 50 个测试场景：10 万 23、15 万 33、20 万 32、25 万 30、30 万 <strong>39</strong>（长线 8/11、粗杆 7/8、细杆 24/31，丢抓 11 次），同样设置下 dp29 30 万 14、50 万 21。普通渲染：e50 30 万 33/50（= dp29 30 万），30 个验证场景 30 万 20/30（dp28、dp29 都是 19）。续训到 50 万步：真机外观 35 / 34 / 42 / 37（35–50 万），普通渲染 e50 36；30 万–50 万任意两点成对比较 p = 0.23–0.79，多训的 20 万步没有带来可分辨的提升</td></tr>
+                      <tr><th scope="row">真机</th><td>11-25 / 11-26 上真机（30 万步和 20 万步），L 在离桌 15–34 mm 处就合爪，见 <a href="#dp-real-dp30">dp30 真机</a></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+
+              <details class="dp-run" id="dp-train-dp31">
+                <summary><span class="dp-run__name">dp31 · 全部真机外观</span><span class="dp-run__train">16 h 17 min · RTX PRO 6000</span><span class="dp-run__meta">11-25 · 从头 30 万步 · 1069 条全部按真机外观渲染 · 和 dp30 成对比较</span><span class="dp-run__result">留出日真机外观 31/50（dp30 39）</span></summary>
+                <div class="page-prose__table">
+                  <table>
+                    <tbody>
+                      <tr><th scope="row">修改</th><td>用户想看纯用真机外观训练的效果：数据全部是真机外观（dp30 那 1/3 普通渲染也换掉），其余和 dp30 完全一样</td></tr>
+                      <tr><th scope="row">结果</th><td>留出日真机外观 10 / 15 / 20 / 25 / 30 万步：22 / 36 / 34 / 32 / 31，dp30 23 / 33 / 32 / 30 / 39（合计 155 对 157）；按场景成对比较 p = 1.0 / 0.66 / 0.85 / 0.79 / 0.08（30 万步只有 dp30 成功 12 个、只有 dp31 成功 4 个）。普通渲染 e50 30 万 28（dp30 33，p = 0.33）；30 个验证场景 30 万 20 = dp30</td></tr>
+                      <tr><th scope="row">结论</th><td>纯真机外观并不比 2/3 混合好；那 1/3 普通渲染在真机外观上不吃亏，还保住了普通渲染的成绩 → 之后的数据都用 dp30 的配方</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+
+              <details class="dp-run" id="dp-train-dpl1">
+                <summary><span class="dp-run__name">dpl1 · 实验室杆和网线</span><span class="dp-run__train">17 h 41 min · RTX PRO 6000</span><span class="dp-run__meta">11-26 – 11-27 · 从头 30 万步 · 24" 杆 540 + 2 m 网线 561 条 · 5 路图像、执行 6 步</span><span class="dp-run__result">e50 35/50，真机外观 30/50</span></summary>
+                <div class="page-prose__table">
+                  <table>
+                    <tbody>
+                      <tr><th scope="row">修改</th><td><a href="#dp-data-lab">实验室两样东西的数据</a>（1101 条，2/3 真机外观）；输入顶部 + 两个腕部 RGB + 两个指缝相机 + 机器人状态，不要柱子相机，不要辅助头；每次执行 6 步（原来 4 步，用户）；其余同 dp30 的配方</td></tr>
+                      <tr><th scope="row">结果</th><td>11-27 12:17 UTC 训完，loss 0.004，0.205 s/步。lab 场景 50 个（种子 3300000 起，360 s，执行 6 步）：普通渲染 35/50（24" 杆 20/28，网线 15/22；到柱子 49，绕到 ≥ 0.5 圈 36；失败：回合走完但不算成功 10、超时 5；7 个回合丢过抓），留出日真机外观 30/50（24" 杆 14/28，网线 16/22，丢抓 12）；按场景比较：只有普通渲染成功 12、只有真机外观成功 8、都成功 22。没有做每 1 万步的验证</td></tr>
+                      <tr><th scope="row">真机</th><td>11-27 上真机：两只手都能从桌上抓起杆，24" 杆搬到了柱子旁，但下放时掉杆，见 <a href="#dp-real-dpl1">dpl1 真机</a></td></tr>
                     </tbody>
                   </table>
                 </div>
@@ -1588,13 +1671,31 @@
                   <tr><td>dp25（vis + 状态扰动）</td><td>0</td><td>0</td><td>3</td><td>1</td><td>1</td><td>3</td><td>4</td><td>11</td><td>12</td><td>12</td><td>0</td></tr>
                   <tr><td>dp26（vis2 + 状态扰动）</td><td>1</td><td>0</td><td>4</td><td>4</td><td>3</td><td>5</td><td>4</td><td>10</td><td>10</td><td>13</td><td>0</td></tr>
                   <tr><td>dp27（vis2 去掉静止帧 + 状态扰动）†</td><td>0</td><td>2</td><td>1</td><td>5</td><td>3</td><td>7</td><td>9</td><td>11</td><td>12</td><td>17</td><td>—</td></tr>
-                  <tr><td>dp28（vis2 去掉静止帧）†</td><td>0</td><td>3</td><td>…</td><td>…</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-                  <tr><td>dp29（clean 去掉静止帧）†</td><td>…</td><td>…</td><td>…</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                  <tr><td>dp28（vis2 去掉静止帧）†</td><td>0</td><td>3</td><td>3</td><td>5</td><td>6</td><td>8</td><td>9</td><td>13</td><td>14</td><td>18</td><td>—</td></tr>
+                  <tr><td>dp29（clean 去掉静止帧）†</td><td>2</td><td>3</td><td>2</td><td>5</td><td>8</td><td>8</td><td>8</td><td>18</td><td>18</td><td>14</td><td>—</td></tr>
+                  <tr><td>dp30（2/3 真机外观，30 万步的学习率）†</td><td>1</td><td>3</td><td>2</td><td>3</td><td>6</td><td>5</td><td>7</td><td>10</td><td>14</td><td>15</td><td>—</td></tr>
                 </tbody>
               </table>
             </div>
             <div class="dp-run__note">
-              <p>格子里是成功数：1–7 万步 / 12，8–10 万步 / 30。每个回合最多 180 s，场景按 modes 数据的分布抽，实验室配色，新掉杆判定，各模型同一组种子；dp23 起柱子贴胶带、不发深度。12 个场景波动很大（dp24 5 万步 6、6 万步 3），只看趋势；同一组 30 个场景上 dp20（旧掉杆判定）8 / 9 / 10 万步 17、16、16。图像冻结：10 万步、30 个场景，每个相机一直发回合的第一帧（状态照常），全部 0/30，一次也没抓住——策略确实靠图像接近和抓杆；dp22 把杆的关键点关掉也是 0/30。† 用新的细杆判定（见<a href="#dp-data-vis">数据生成</a>），按日志估计 dp23–dp26 换成新判定 10 万步最多 19、14、15、15。… = 正在跑，空着 = 还没训到（11-20 20:57 UTC）。</p>
+              <p>格子里是成功数：1–7 万步 / 12，8–10 万步 / 30。每个回合最多 180 s，场景按 modes 数据的分布抽，实验室配色，新掉杆判定，各模型同一组种子；dp23 起柱子贴胶带、不发深度。12 个场景波动很大（dp24 5 万步 6、6 万步 3），只看趋势；同一组 30 个场景上 dp20（旧掉杆判定）8 / 9 / 10 万步 17、16、16。图像冻结：10 万步、30 个场景，每个相机一直发回合的第一帧（状态照常），全部 0/30，一次也没抓住——策略确实靠图像接近和抓杆；dp22 把杆的关键点关掉也是 0/30。† 用新的细杆判定（见<a href="#dp-data-vis">数据生成</a>），按日志估计 dp23–dp26 换成新判定 10 万步最多 19、14、15、15。dp30 一开始就按 30 万步排学习率，10 万步时学习率还很高，和 dp28 / dp29 的 10 万步不能直接比。</p>
+            </div>
+            <p class="page-prose__label" id="dp-val-long">验证：续训之后（30 个场景，同一组种子）</p>
+            <div class="page-prose__table">
+              <table>
+                <thead>
+                  <tr><th scope="col">训练</th><th scope="col">10 万</th><th scope="col">15 万</th><th scope="col">20 万</th><th scope="col">25 万</th><th scope="col">30 万</th><th scope="col">35 万</th><th scope="col">40 万</th><th scope="col">45 万</th><th scope="col">50 万</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>dp28</td><td>18</td><td>18</td><td>20</td><td>17</td><td>19</td><td>19</td><td>21</td><td>19</td><td>24</td></tr>
+                  <tr><td>dp29</td><td>14</td><td>19</td><td>23</td><td>25</td><td>19</td><td>21</td><td>20</td><td>22</td><td>21</td></tr>
+                  <tr><td>dp30</td><td>15</td><td>18</td><td>16</td><td>—</td><td>20</td><td>21</td><td>23</td><td>20</td><td>22</td></tr>
+                  <tr><td>dp31</td><td>—</td><td>—</td><td>—</td><td>—</td><td>20</td><td></td><td></td><td></td><td></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="dp-run__note">
+              <p>中间的每 1 万步用 12 个场景验证（dp28 11–49 万步 6–12 个，dp29 7–12 个，dp30 8–12 个），波动比 30 个场景还大。dp31 只在 30 万步跑了 30 个场景的验证；— = 没跑。</p>
             </div>
             <p class="page-prose__label" id="dp-test">测试：modes 场景（dp17 起；50 个场景，种子 3100000 起，实验室配色）</p>
             <div class="page-prose__table">
@@ -1616,12 +1717,43 @@
                   <tr><td>dp25 10 万步（vis + 状态扰动）*（360 s）</td><td>22</td><td>40</td><td>23</td><td>12</td><td>5</td><td>5</td></tr>
                   <tr><td>dp26 10 万步（vis2 + 状态扰动）*（360 s）</td><td>23</td><td>38</td><td>24</td><td>16</td><td>6</td><td>1</td></tr>
                   <tr><td>dp27 10 万步（vis2 去掉静止帧 + 状态扰动）*†（360 s）</td><td>26</td><td>42</td><td>26</td><td>13</td><td>9</td><td>4</td></tr>
+                  <tr><td>dp28 10 万步（vis2 去掉静止帧，无状态扰动）*†（360 s）</td><td>25</td><td>42</td><td>29</td><td>16</td><td>5</td><td>4</td></tr>
+                  <tr><td>dp28 20 万步（续训）*†（360 s）</td><td>35</td><td>42</td><td>36</td><td>22</td><td>8</td><td>5</td></tr>
+                  <tr><td>dp28 30 万步 *†（360 s）</td><td>36</td><td>44</td><td>38</td><td>21</td><td>10</td><td>5</td></tr>
+                  <tr><td>dp28 40 万步 *†（360 s）</td><td>39</td><td>44</td><td>40</td><td>21</td><td>10</td><td>8</td></tr>
+                  <tr><td>dp28 50 万步 *†（360 s）</td><td>37</td><td>44</td><td>38</td><td>22</td><td>9</td><td>6</td></tr>
+                  <tr><td>dp29 10 万步（clean 去掉静止帧，无状态扰动）*†（360 s）</td><td>27</td><td>41</td><td>28</td><td>17</td><td>6</td><td>4</td></tr>
+                  <tr><td>dp29 20 万步（续训）*†（360 s）</td><td>31</td><td>45</td><td>34</td><td>—</td><td>—</td><td>2</td></tr>
+                  <tr><td>dp29 30 万步 *†（360 s）</td><td>33</td><td>46</td><td>35</td><td>21</td><td>8</td><td>4</td></tr>
+                  <tr><td>dp29 40 万步 *†（360 s）</td><td>38</td><td>46</td><td>38</td><td>24</td><td>10</td><td>4</td></tr>
+                  <tr><td>dp29 50 万步 *†（360 s）</td><td>42</td><td>48</td><td>43</td><td>27</td><td>11</td><td>4</td></tr>
+                  <tr><td>dp30 30 万步（2/3 真机外观，从头）*†（360 s）</td><td>33</td><td>47</td><td>35</td><td>23</td><td>8</td><td>2</td></tr>
+                  <tr><td>dp30 50 万步（续训）*†（360 s）</td><td>36</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+                  <tr><td>dp31 30 万步（全部真机外观，从头）*†（360 s）</td><td>28</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
                 </tbody>
               </table>
             </div>
             <div class="dp-run__note">
               <p>每个回合最多 180 s（标了 360 s 的除外），场景按 modes 数据的分布抽。* 用新的掉杆判定（夹住的那段杆整个离开指垫才算掉，见 <a href="#dp-data-modes">数据生成</a>），和上面几行不完全可比。难场景（长线 32%、粗杆 29%，种子 3200000 起）：dp18 13/50，dp19 27/50。同一模型两个检查点之间常有一半场景结果相反（dp20 15 万和 20 万步 24/50），相差几个成功说明不了什么。</p>
-              <p>dp23 起只用 RGB（不发深度、点云和杆的关键点），评测里的柱子也贴胶带；这些模型的失败大多是超时（dp23–dp27 17–22 个，dp22 7 个）。† 用新的细杆判定（合到底、杆在两指之间算抓住，见<a href="#dp-data-vis">数据生成</a>）；按日志估计，dp23–dp26 换成新判定最多 29、28、27、25。</p>
+              <p>dp23 起只用 RGB（不发深度、点云和杆的关键点），评测里的柱子也贴胶带；这些模型的失败大多是超时（dp23–dp27 17–22 个，dp22 7 个）。† 用新的细杆判定（合到底、杆在两指之间算抓住，见<a href="#dp-data-vis">数据生成</a>）；按日志估计，dp23–dp26 换成新判定最多 29、28、27、25。— = 记录里没有这一项。</p>
+            </div>
+            <p class="page-prose__label" id="dp-test-look">测试：同样 50 个场景换一种画面（看视觉上的过拟合）</p>
+            <div class="page-prose__table">
+              <table>
+                <thead>
+                  <tr><th scope="col">训练</th><th scope="col">10 万</th><th scope="col">15 万</th><th scope="col">20 万</th><th scope="col">25 万</th><th scope="col">30 万</th><th scope="col">35 万</th><th scope="col">40 万</th><th scope="col">45 万</th><th scope="col">50 万</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>dp28 · 新打光（普通渲染）</td><td>8（25）</td><td></td><td></td><td></td><td>12（36）</td><td></td><td></td><td></td><td>14（37）</td></tr>
+                  <tr><td>dp29 · 新打光（普通渲染）</td><td>14（27）</td><td></td><td></td><td></td><td>20（33）</td><td></td><td></td><td></td><td>19（42）</td></tr>
+                  <tr><td>dp29 · 留出日真机外观</td><td></td><td></td><td></td><td></td><td>14</td><td></td><td></td><td></td><td>21</td></tr>
+                  <tr><td>dp30 · 留出日真机外观</td><td>23</td><td>33</td><td>32</td><td>30</td><td><strong>39</strong></td><td>35</td><td>34</td><td>42</td><td>37</td></tr>
+                  <tr><td>dp31 · 留出日真机外观</td><td>22</td><td>36</td><td>34</td><td>32</td><td>31</td><td></td><td></td><td></td><td></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="dp-run__note">
+              <p>新打光：扫描环境光重新打光（带阴影），训练里从没出现过；括号里是同一检查点在普通渲染上的成绩。新打光下丢抓 20–31 次（普通渲染 7–9 次），粗杆只剩 0–2/8；30 万 → 50 万步在普通渲染上 dp29 +9，在新打光下没有。留出日真机外观见 <a href="#dp-data-reallook">数据生成 · 真机外观</a>：11-21 那天的桌面底图和相机响应，训练时没见过。按场景成对比较（McNemar）：dp30 和 dp29 50 万步在真机外观上 p &lt; 0.01；dp30 30–50 万步之间 p = 0.23–0.79；dp31 对 dp30 见 <a href="#dp-train-dp31">dp31</a>。</p>
             </div>
             <p class="page-prose__label">更早的评测</p>
             <div class="dp-runs">
@@ -1746,6 +1878,8 @@
             <h5 id="dp-real">真机</h5>
             <p>11-13（UTC 00:13–03:31）dp13 在两台真 PiPER 上跑了 15 次，都停在第一步：R 从桌上抓杆。R 抓住 1 次，另有 2 次可能抓住（待确认）；L 一次也没有抓到杆。</p>
             <p>11-20（UTC 19:39–20:23）两个只用 RGB 的策略 dp26 和 dp23 又跑了 12 次，还是只到 R 从桌上抓杆：dp23 能把 R 带到杆上方，但不会合爪；dp26 定位容易错，而且很容易在空中就早早合爪。下降过程中 R 的腕部画面在离桌约 12 mm 以下几乎看不出高度的区别。</p>
+            <p>11-21（UTC 01:36 起）先修正摆放、R 的关节零位和桌面，再试 dp27、dp23 和不加状态扰动的 dp28、dp29，仍然只到 R 的桌面抓取：反事实查询发现 R 合不合爪主要看状态里的夹爪读数，半开就当成“正在合爪”，见 <a href="#dp-real-dp28">11-21</a>。</p>
+            <p>11-25 / 11-26 用真机外观训练的 dp30 上真机：R 每次下到桌面，L 每次在离桌 15–34 mm 就合爪；反事实查询找到原因是 L 的腕部画面里真实的杆躺在真实的黑垫子上（训练数据的腕部背景是扫描的浅色桌面），加了闭合辅助（只修高度），见 <a href="#dp-real-dp30">dp30 真机</a>。标定、专家回放和录示教的工具见 <a href="#dp-real-tools">真机工具</a>。</p>
             <p>11-27 只用实验室的 24" 杆和 2 m 网线训练的 dpl1 上了真机，两只手都能从桌上抓起杆：UTC 20:46 那次 24" 杆被两手抓起、抬起、搬到柱子旁，但 R 往下放时杆从指尖滑掉，没有绕上。今天两手都抓住的几次运行都在搬运或下放时掉了杆，见 <a href="#dp-real-dpl1">dpl1 · 实验室杆和网线</a>。</p>
             <div class="dp-runs">
               <details class="dp-run">
@@ -1940,12 +2074,94 @@
                   </figure>
                 </div>
               </details>
+              <details class="dp-run" id="dp-real-dp28">
+                <summary><span class="dp-run__name">11-21 · 摆放、标定修正，dp27 / dp23 / dp28 / dp29</span><span class="dp-run__meta">11-21（UTC 01:36 起约 1.5 h）· 20 多次运行 · 只到 R 的桌面抓取</span><span class="dp-run__result">合爪的时机由夹爪读数触发：半开就合</span></summary>
+                <div class="page-prose__table">
+                  <table>
+                    <tbody>
+                      <tr><th scope="row">策略服务</th><td>同一个 pod 上 4 个端口：8300 dp28（不加状态扰动，30 个验证场景 18/30）、8302 dp23、8304 dp27、8306 dp29（clean 去掉静止帧，14/30），机器人换代理地址就换策略；都是 10 万步</td></tr>
+                      <tr><th scope="row">机器人端</th><td>用 11-20 / 11-21 的桌面和 R 关节零位修正（<code>--table-fix-mm=-1.5,-5.3,-9.6</code>、<code>--joint-offset-deg R=0,-3.09,2.61,0,0,0</code>，见下面 <a href="#dp-real-tools">真机工具</a>），<code>--floor-mm 3</code></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="page-prose__table">
+                  <table>
+                    <thead>
+                      <tr><th scope="col">时间（UTC）</th><th scope="col">策略</th><th scope="col">现象</th><th scope="col">原因</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>01:36–01:49</td><td>dp27 × 3、dp23 × 6</td><td>R 有时合得好；L 对准了也从不合爪；R 常斜着往显示器那边去</td><td><strong>摆放</strong>：长线比数据的范围多出约 5 cm 往显示器那边（−y），R 跟着线走到 y −0.09…−0.17，J5 到了真机 70° 的限位，手斜 6–17°，一个指尖低、下不去；短杆的 R 端比 R 的抓取圈短 3–4 cm，R 找不到杆。之后都用 <code>dp_run --check</code> 的叠加图摆放</td></tr>
+                      <tr><td>02:01–02:03</td><td>dp23（摆对了）</td><td>R 很快到抓取点，线在腕部画面的两指之间，但只张开 25–50 mm（不是 70），在离桌 45–69 mm 处合爪，合空</td><td>dp23 在仿真里的主要桌面失败也是“合得太高”（10/20）</td></tr>
+                      <tr><td>02:06–02:12</td><td>dp27 × 5、dp26 × 1</td><td>R 横滚 16–27°（J4 16–28°，J5 在 70°），一个指尖低约 12 mm，TCP 停在 15–20 mm 高，合空或不合</td><td>仿真专家的 R 桌面抓取横滚 −0.01°（q90 0.3°），不是从数据学来的；dp23（不加状态扰动）只滚约 −5° → 怀疑是 dp25–dp27 的状态噪声和 30% 丢弃让姿态改由图像决定 → 换 dp28 / dp29 测</td></tr>
+                      <tr><td>03:0x</td><td>dp28 × 6、dp29 × 3</td><td>dp29 3 次都合得太高；dp28 2 次位置错、不合，2 次早合</td><td>见下面的反事实</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="dp-run__note dp-run__note--end">
+                  <p class="page-prose__label">反事实查询（在服务器上把真机查询改一处再发，每种 6 个样本）</p>
+                  <p>在 R 合爪的那一刻（dp23 × 3、dp29 × 3，离桌 45–85 mm）：状态里去掉桌面 / 关节修正 → 合爪率不变（修正不是原因）；任一个相机换成回合开始时的画面 → 仍合；全部相机换成开始画面 → 仍合 3–6/6；整个状态换成开始状态、R 的高度 +5 / −3 cm、杆径 4 / 16 mm → 基本不变；只有<strong>状态里 R 的夹爪读数从 21–43 mm 改成 69 mm</strong> → dp23 0/6、dp29 0–2/6 合爪。也就是半开的夹爪读数被当成“正在合爪”。仿真数据里 R 开局约 11 mm，0.5 s 内张到 60 mm 以上，到抓取时是 70 mm；真机上 q1 张到 66–69 mm，之后策略自己把宽度指令一路降到 48 → 34 → 28 → 25（数据里没有的状态），然后合爪。</p>
+                  <p>提出的办法（没做）：dp_run 把夹爪二值化（策略给的宽度 ≥ 约 15 mm 就张到数据里的 70 mm，以下才合），同时配一个“张着停在底部就合”的辅助，免得又回到 11-20 那种张着悬停。之后改训真机外观的 dp30（见 <a href="#dp-train-dp30">dp30</a>）。</p>
+                </div>
+              </details>
+              <details class="dp-run" id="dp-real-dp30">
+                <summary><span class="dp-run__name">dp30 · 真机外观的策略上真机</span><span class="dp-run__meta">11-25 / 11-26 · 18 次运行 · 30 万步 11 次、20 万步 7 次</span><span class="dp-run__result">R 下到桌面；L 在离桌 15–34 mm 合爪</span></summary>
+                <div class="page-prose__table">
+                  <table>
+                    <tbody>
+                      <tr><th scope="row">策略</th><td><a href="#dp-train-dp30">dp30</a>：2/3 真机外观、1/3 普通渲染，只用 RGB（顶部、柱子、两个腕部）+ 状态；留出日真机外观 30 万步 39/50</td></tr>
+                      <tr><th scope="row">部署</th><td>新的服务 pod（RTX PRO 4500，原来的 pod 已经没了），11-25 22:05 UTC 起；往返 0.72 s，推理 0.62 s。11-26 同一个 pod 开 5 个端口：30 / 20 / 25 / 10 / 15 万步</td></tr>
+                      <tr><th scope="row">运行</th><td>服务端记录：11-25 22:25–22:45 UTC 10 次 + 11-26 00:04 1 次（30 万步），11-26 00:48–01:01 UTC 7 次（20 万步，加了闭合辅助）；橙红色约 6 mm 的杆，橙色柱子</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="dp-run__note dp-run__note--end">
+                  <ul>
+                    <li><strong>R</strong> 每次都下到桌面合爪。<strong>L</strong> 每次在离桌 15–34 mm 处就合爪（合空）；桌面修正在 L 那里只有 −1.1 mm，地板保护从没触发。</li>
+                    <li><strong>反事实</strong>：只有 L 的腕部图像会触发早合——换成同一姿态的仿真腕部图像 0/24 合爪（辅助头估计 29 mm 高，对的）；状态里的高度 ±20 mm、杆径、顶部 / 柱子 / R 的图像都没影响；把 L 的真实腕部图像缩放 0.6–1.15、平移 15–30 px、转 6°、镜像、调增益都恢复不了高度判断，不是简单的安装或比例误差。</li>
+                    <li><strong>根本原因</strong>（11-26）：腕部安装和仿真一致（指尖位置和大小相同）。把真实的杆贴到同一关节角的仿真画面上 0/16 合爪，真实画面去掉杆 3/16，原样 15/16 → 触发的是<strong>真实的杆躺在真实的黑色垫子上</strong>。dp30 的真机外观只把顶部 / 柱子相机的桌面换成了真机底图，腕部画面里杆后面一直是扫描的浅灰色桌面（还有旧的白胶带线）。另外 8 mm 的杆在仿真画面里同样的姿态也会早合（2/4，5 mm 0/4）→ 真机用 4–6 mm 的杆。</li>
+                    <li><strong>闭合辅助</strong> <code>dp_run --close-assist-mm</code>（用户同意，11-26 推到 main）：桌面合爪时指尖还离桌 6–40 mm、工具在竖直 35° 以内、这只手还没抓住 → 先以 20 mm/s 竖直下到 <code>--floor-mm</code>，再合爪、停 0.8 s、结束这一块重新查询；下一次查询的上一帧取合爪后在桌面拍的那一帧（像数据里 10 Hz 的两帧）。</li>
+                    <li><strong>辅助只修高度</strong>：01:01 那次（20 万步，视频）R 在杆上合爪（杆在两指之间，读数 0.2 mm）；L 落在柱子旁，离杆 3–4 cm，辅助把它放到桌面后合空（0.0 mm），策略张开再来，又被放下合空。</li>
+                  </ul>
+                  <div class="media-gallery">
+                    <figure class="media-gallery__item media-gallery__item--wide">
+                      <div class="media-gallery__media">
+                        <video controls playsinline preload="metadata" aria-label="dp30 真机 11-26 01:01：顶部和两个腕部相机，R 在杆上合爪，L 在柱子旁被闭合辅助放下后合空">
+                          <source src="videos/real-dp30-assist-20261126.mp4" type="video/mp4">
+                        </video>
+                      </div>
+                      <figcaption>dp30 20 万步，11-26 01:01 UTC，加闭合辅助，2 倍速：左边顶部相机，右上 L 腕部，右下 R 腕部，都是发给策略的画面。每次查询存下的 2 帧（相隔约 0.1 s）按时间排，中间重复上一帧。角标：实际时间、查询号、两只手离桌高度 h 和夹爪读数 g（mm）。</figcaption>
+                    </figure>
+                  </div>
+                  <p class="page-prose__label">之后的办法</p>
+                  <ul>
+                    <li>腕部画面也做真机外观（真机的黑垫子在杆后面），或用真机腕部数据微调；闭合辅助在那之前先用着。后来只用实验室两样东西训练的 dpl1 加了指缝相机，两只手都能在桌面抓住（见 <a href="#dp-real-dpl1">dpl1</a>）。</li>
+                    <li>闭合辅助合空后张开、抬回去再找（没做）。</li>
+                  </ul>
+                </div>
+              </details>
+              <details class="dp-run" id="dp-real-tools">
+                <summary><span class="dp-run__name">真机工具：零位 / 桌面标定、专家回放、录示教</span><span class="dp-run__meta">11-20 – 11-26 · real/ · 都已推到 main</span><span class="dp-run__result">11-27 起不再需要修正</span></summary>
+                <div class="page-prose__table">
+                  <table>
+                    <thead>
+                      <tr><th scope="col">工具</th><th scope="col">做什么</th><th scope="col">结果 / 现状</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>real/table_touch.py<br><span class="speed-use">11-20</span></td><td>只读：示教模式下用手把指尖按到垫子上，打印模型算出的最低指尖离桌面多高；回车存下每次触碰（原始关节读数）</td><td>11-20 dp27 加了 3 mm 地板保护仍然压到桌面。实测：竖直向下时 R 的模型比真实高 7.1–7.5 mm，L 在 1 mm 以内；R 在别处是 −0.4…+5.5 mm，随位置变 → 不是指尖长度，是 R 的关节零位</td></tr>
+                      <tr><td>real/fit_zero.py<br><span class="speed-use">11-20</span></td><td>Gauss-Newton 拟合每个关节的零位偏差（最低指尖贴在垫子上，倾斜时算到指垫边缘）；<code>--plane</code> 用另一只手的触碰定桌面，<code>--base</code> 拟合底座倾斜和高度，<code>--table-fix-mm</code> 把桌面当已知、<code>--max-tilt</code> 只用竖直触碰；按标准误差标出不可信的值</td><td>竖直触碰分不开 J2 / J3 / J5（J5 对竖直高度没有影响），要倾斜触碰或把桌面当成平的；用户 22 次触碰的拟合（J2 −5.8°、J3 +8.0°、J5 −4.6°，各 ±1.3–2.7°）会让 R 的 TCP 在别处偏 16–27 mm，不用。按平桌面：R 的误差随离底座的距离增大（0.24 m +1.2 mm 到 0.42 m +14 mm，每 10 cm 约 5.8 mm，rms 1.3 mm）= J2 / J3 零位的特征；11-21 用 15 次竖直触碰得到 J2 −3.09° ± 0.48、J3 +2.61° ± 0.70</td></tr>
+                      <tr><td>dp_run 的修正参数<br><span class="speed-use">11-20 – 11-21</span></td><td><code>--reach-offset-mm</code>（指尖沿工具多伸出）、<code>--joint-offset-deg</code>（读数、指令和限位都按偏差改）、<code>--table-fix-mm</code>（地板保护按真实桌面，状态里的高度和 IK 目标同步改）、<code>--base-fix</code></td><td>用软件偏差而不是硬件重新置零（松开 J2 / J3 手臂会掉下来）。11-27 用户：不加 <code>--table-fix-mm</code>、<code>--joint-offset-deg</code> 和 <code>--floor-mm</code> 也正常，之后的部署都不加；再出现压进垫子就先怀疑零位又变了</td></tr>
+                      <tr><td>train/wrap/real_expert.py + real/expert_replay.py<br><span class="speed-use">11-21 – 11-25</span></td><td>真机上的示范数据：脚本专家在仿真里按实验室的固定摆放规划一遍（所有随机量固定），导出 60 Hz 的手部位姿和夹爪；真机按 dp_run 的 IK 和标定开环回放，按垫子刻度摆放（带叠加图），手空了就停，录下相机</td><td>90 cm 绿色网线（材料参数是猜的）：κ<sub>s</sub> 20 /m 时第一次绕只到 162°（L 的 J6 到了 −120°），之后重抓时线弹开 38 mm，没绕成；κ<sub>s</sub> 5 和 10 在仿真里绕成 1.06 / 1.03 圈，已导出。假手臂上回放 IK 误差中位 0.04 mm、p99 1–1.4 mm。真机回放的结果还没有记录，转换成 DP 数据集的工具也还没写</td></tr>
+                      <tr><td>real/record_demo.py<br><span class="speed-use">11-26</span></td><td>PiPER 自带示教和回放；回放时只读两只手臂（100 Hz）并录三个相机，存时间、原始 / 读到的关节、夹爪读数和位姿</td><td>代替 11-25 写的 teach_replay.py（已删除）。还没有录到的示教数据</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </details>
               <details class="dp-run" id="dp-real-dpl1">
                 <summary><span class="dp-run__name">dpl1 · 实验室杆和网线</span><span class="dp-run__meta">11-27 · 24" 杆、--effort 5000 · 29 个查询</span><span class="dp-run__result">抓起、搬到柱子旁；下放时掉杆</span></summary>
                 <div class="page-prose__table">
                   <table>
                     <tbody>
-                      <tr><th scope="row">策略</th><td>dpl1（30 万步，loss 0.004）：只用实验室的两样东西生成数据——24 英寸 7 mm 红橙色塑料杆（540 条）和 2 m 绿色网线（561 条），柱子橙色。输入：顶部和两个腕部 RGB、两个指缝相机（腕部 D405 的画面转向指尖、放大 2.5 倍，192×192）和机器人状态；没有柱子相机，没有辅助输出，每次执行 6 步。仿真 50 个场景成功 35 个（24" 杆 20/28，网线 15/22），留出的真机外观 30/49</td></tr>
+                      <tr><th scope="row">策略</th><td>dpl1（30 万步，loss 0.004）：只用实验室的两样东西生成数据——24 英寸 7 mm 红橙色塑料杆（540 条）和 2 m 绿色网线（561 条），柱子橙色。输入：顶部和两个腕部 RGB、两个指缝相机（腕部 D405 的画面转向指尖、放大 2.5 倍，192×192）和机器人状态；没有柱子相机，没有辅助输出，每次执行 6 步。仿真 50 个场景成功 35 个（24" 杆 20/28，网线 15/22），留出日真机外观 30/50（数据见 <a href="#dp-data-lab">数据生成</a>，训练见 <a href="#dp-train-dpl1">dpl1</a>）</td></tr>
                       <tr><th scope="row">部署</th><td>11-27 约 18:55 UTC。Runpod pod（RTX PRO 4500）上跑 train.dp.serve，经 HTTPS 代理连接；机器人端 real/dp_run.py 把腕部画面重映射成指缝相机。数据里的摆放（垫子刻度）：R 抓在左 42.7 / 下 38.0 cm，L 抓在左 79.4 / 下 40.4 cm，柱子在左 80.3 / 下 30.5 cm</td></tr>
                       <tr><th scope="row">这次运行</th><td>服务端记录 20261127_204605（UTC 20:46）：24" 杆，夹爪 --effort 5000，29 个查询，约 2 s 一次（执行 6 步约 0.6 s，之后停下等下一次查询）</td></tr>
                     </tbody>
