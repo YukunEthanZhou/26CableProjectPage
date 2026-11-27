@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cup Hook Lift · Rod Simulation and Cable Manipulation</title>
+  <meta name="description" content="Research demonstrations from an ongoing simulation and robotics project at UCLA.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="https://yukunethanzhou.github.io/images/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="https://yukunethanzhou.github.io/images/favicon-32x32.png">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <div class="site-bar">
+    <button type="button" class="site-bar__menu" aria-controls="site-nav" aria-expanded="false" aria-label="Open sections">
+      <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 5.5h14M3 10h14M3 14.5h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+    <span class="site-bar__title">Cup Hook Lift</span>
+  </div>
+  <div class="site-scrim"></div>
+
+  <div class="standalone-project">
+    <nav class="site-nav" id="site-nav" aria-label="Sections">
+      <div class="site-nav__head">
+        <span class="site-nav__label">Sections</span>
+        <button type="button" class="site-nav__close" aria-label="Close sections">
+          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <ul class="site-nav__list">
+        <li><a class="site-nav__link" href="index.html">Home</a></li>
+        <li>
+          <a class="site-nav__link" href="gs-enhancement.html">Real2Sim</a>
+          <ul class="site-nav__sub">
+            <li><a class="site-nav__link site-nav__link--sub" href="gs-enhancement.html">GS Enhancement</a></li>
+            <li><a class="site-nav__link site-nav__link--sub" href="perception.html">Perception</a></li>
+            <li><a class="site-nav__link site-nav__link--sub" href="parameter-identification.html">Parameter Identification</a></li>
+          </ul>
+        </li>
+        <li><a class="site-nav__link" href="simulator.html">Simulator</a></li>
+        <li>
+          <a class="site-nav__link is-active" href="sim.html">Sim</a>
+          <ul class="site-nav__sub">
+            <li>
+              <a class="site-nav__link site-nav__link--sub" href="post-wrap.html">Post Wrap</a>
+              <ul class="site-nav__sub site-nav__sub--deep">
+                <li><a class="site-nav__link site-nav__link--deep" href="post-wrap.html#mpc">MPC</a></li>
+                <li>
+                  <a class="site-nav__link site-nav__link--deep" href="post-wrap.html#imitation-learning">Imitation Learning</a>
+                  <ul class="site-nav__sub site-nav__sub--deeper" lang="zh-CN">
+                    <li><a class="site-nav__link site-nav__link--deeper" href="post-wrap.html#il-scripted">脚本做法</a></li>
+                    <li><a class="site-nav__link site-nav__link--deeper" href="post-wrap.html#il-v0">V0</a></li>
+                    <li><a class="site-nav__link site-nav__link--deeper" href="post-wrap.html#il-v1">V1-纯感知版</a></li>
+                    <li><a class="site-nav__link site-nav__link--deeper" href="post-wrap.html#il-v2">V2-双臂相机</a></li>
+                    <li><a class="site-nav__link site-nav__link--deeper" href="post-wrap.html#il-v3">V3-pi0.5</a></li>
+                    <li><a class="site-nav__link site-nav__link--deeper" href="post-wrap.html#il-v4-dp">V4-DP</a></li>
+                  </ul>
+                </li>
+              </ul>
+            </li>
+            <li>
+              <a class="site-nav__link site-nav__link--sub" href="knot.html">Knot</a>
+              <ul class="site-nav__sub site-nav__sub--deep">
+                <li><a class="site-nav__link site-nav__link--deep" href="knot.html#scripted-expert">Scripted Expert</a></li>
+              </ul>
+            </li>
+            <li>
+              <a class="site-nav__link site-nav__link--sub" href="route-insert.html">Route and Insert</a>
+              <ul class="site-nav__sub site-nav__sub--deep">
+                <li><a class="site-nav__link site-nav__link--deep" href="route-insert.html#scripted-expert">Scripted Expert</a></li>
+              </ul>
+            </li>
+            <li>
+              <a class="site-nav__link site-nav__link--sub" href="bottle-lift.html">Bottle Lift</a>
+              <ul class="site-nav__sub site-nav__sub--deep">
+                <li><a class="site-nav__link site-nav__link--deep" href="bottle-lift.html#scripted-expert">Scripted Expert</a></li>
+                <li><a class="site-nav__link site-nav__link--deep" href="bottle-lift.html#diffusion-policy">Diffusion Policy</a></li>
+              </ul>
+            </li>
+            <li>
+              <a class="site-nav__link site-nav__link--sub" href="cup-hook-lift.html" aria-current="page">Cup Hook Lift</a>
+              <ul class="site-nav__sub site-nav__sub--deep">
+                <li><a class="site-nav__link site-nav__link--deep" href="cup-hook-lift.html#scripted-expert">Scripted Expert</a></li>
+                <li><a class="site-nav__link site-nav__link--deep" href="cup-hook-lift.html#diffusion-policy">Diffusion Policy</a></li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li><a class="site-nav__link" href="sim2real.html">Sim2Real</a></li>
+      </ul>
+    </nav>
+
+    <main id="main">
+      <header class="standalone-project__header">
+        <h1>Rod Simulation and Cable Manipulation</h1>
+      </header>
+
+      <p class="media-page__intro">Research demonstrations from my ongoing simulation and robotics project at UCLA.</p>
+
+      <section class="page-section" id="cup-hook-lift" aria-labelledby="cup-hook-lift-title">
+        <p class="page-section__kicker">Sim</p>
+        <h2 class="page-section__title" id="cup-hook-lift-title">Cup Hook Lift</h2>
+
+        <section class="page-subsection" id="scripted-expert" aria-labelledby="scripted-expert-title">
+          <h3 class="page-subsection__title" id="scripted-expert-title">Scripted Expert</h3>
+
+          <div class="page-prose" lang="zh-CN">
+            <p>11-25 新任务（用户：“先弯折 rod，然后把弯成的钩去穿过杯把手，提起来，参考提瓶脚本”）。脚本专家：和 <a href="bottle-lift.html">Bottle Lift</a> 一样，R 捏住塑料杆，L 把杆绕 R 的指尖弯成一个 J 形钩；L 接过杆身，让钩横着穿过 3D 打印杯子的把手（钩所在的平面朝杯子的径向，钩腿沿把手方向），沿一条介于水平和钩腿方向之间的线滑进去，杆身竖在把手旁边；下降和滑入按钩腿的实际位置伺服；然后竖直提起，直到杯子最低点离桌 30 mm。杯子 0.12 kg，把手孔 x 39.9–65 mm、z 20.5–69.9 mm。随机场景里变的是杯子的位置和朝向、杆长（30 / 60 cm）和材料。</p>
+          </div>
+
+          <div class="page-prose__table" lang="zh-CN">
+            <table>
+              <thead>
+                <tr><th scope="col">发现</th><th scope="col">怎么处理</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>什么样的钩穿得过把手（在真杯子上画 J 形钩比）：弯 ≤ 115° 时钩腿 45–85 mm 都行；125° 腿 ≤ 75 mm；135° 只有 55–65 mm 以下；145° 只有 45 mm</td><td>钩腿取 75 mm；绕 100 → 110°</td></tr>
+                <tr><td>靠近弯折处的钩腿比 L 转过的角度折得更多（约 1.2°/°）：绕 119° 时那段腿到了 145°，而夹在 L 指垫里的末端又折回 120°（只看末端会读错）</td><td>按弯折处旁边那段直腿量钩的形状；钩腿和杆身成 116° 时就停止绕（hook.stop_at_leg_deg）</td></tr>
+                <tr><td>55 mm 的钩腿在绕到 100° 时 L 的手指碰到 R 的手指</td><td>钩腿加长到 75 mm</td></tr>
+                <tr><td>60 cm 的杆：把手旁最低的那个姿态关节余量只有 5–9°（要求 8°）</td><td>直线段只要求一半余量（同提瓶的推入）；先对所有候选做便宜的检查，再给最好的 3 个规划路径</td></tr>
+                <tr><td>钩斜着转 20° 或浅 20 mm 穿进去，提起时会从把手上滑掉（标准场景也会）</td><td>默认不转、只贴着 3 mm（代码保留）</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="page-prose" lang="zh-CN">
+            <p><span class="page-prose__label">测试</span>：同一版代码、调平后的场景，标准场景 + 种子 0–11：12/13 提起，只有种子 7（60 cm，关节余量只有 3–4°）失败。代码在 cup-hook-lift 分支（primitives/cup.py、simulate/cup_task_env.py、train/cup/）。</p>
+          </div>
+
+          <div class="media-gallery">
+            <figure class="media-gallery__item">
+              <div class="media-gallery__media">
+                <video controls playsinline preload="metadata" aria-label="弯钩挂杯：种子 10，60 cm 杆">
+                  <source src="videos/cup-hook-lift.mp4" type="video/mp4">
+                </video>
+              </div>
+              <figcaption lang="zh-CN">种子 10（测试里的一个场景，不是标准场景）：60 cm × 5.2 mm 塑料杆，弯钩穿过杯把手，杯子提起 67 mm（最低点离桌 36 mm，杯子倾斜 52°）；仿真 64 s，实时播放</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="page-subsection" id="diffusion-policy" aria-labelledby="diffusion-policy-title">
+          <h3 class="page-subsection__title" id="diffusion-policy-title">Diffusion Policy</h3>
+
+          <div class="page-prose" lang="zh-CN">
+            <p>11-27 用户：先检查专家是否符合数据规则，然后生成数据、训练，输入用 dpl1 的方式（顶部 + 两个腕部 RGB + 两个指缝相机）。检查后补上了两条：抓取扰动和每个场景各自的抓取时机（之前只在提瓶的设置里）；执行噪声在本地试过（噪声 0.3° + 抓取偏 18.7 mm 仍然提起）。</p>
+
+            <h4>数据：cup1</h4>
+            <ul>
+              <li>11-27 10:21–14:05 UTC，4 张 RTX PRO 6000：1166 个场景里 887 条提起（带噪声 383/560，无噪声 504/606）；合并后去掉静止帧留 76.2%，596 条真机外观（2/3），25 GB。</li>
+              <li>按杆长：前 1 小时（420 个场景）30 cm 180/188（96%），60 cm 129/232（56%）。60 cm 的失败：杯把手朝向小于 170° 时，L 接过杆身后下降 / 滑入 / 提起的几条直线在固定的工具姿态下，每一个 IK 分支都碰到 J6（或 J4）的限位；或者 60 cm 的钩弯得更大（107–128°，30 cm 94–107°），找不到穿过去的路。原因是为实验室物体改过的 60 cm 指尖起始姿态让钩的朝向不同了，还没修。</li>
+            </ul>
+          </div>
+
+          <div class="media-gallery">
+            <figure class="media-gallery__item">
+              <div class="media-gallery__media">
+                <video controls playsinline preload="metadata" aria-label="一条示范在顶部相机里的样子">
+                  <source src="videos/cup-hook-lift-data-top.mp4" type="video/mp4">
+                </video>
+              </div>
+              <figcaption lang="zh-CN">一条带执行噪声的示范（本地，种子 8000000）在顶部相机里的样子：640×360、10 Hz，和策略看到的顶部画面同一规格</figcaption>
+            </figure>
+          </div>
+
+          <div class="page-prose" lang="zh-CN">
+
+            <h4>训练：dpc1（进行中）</h4>
+          </div>
+
+          <div class="page-prose__table" lang="zh-CN">
+            <table>
+              <tbody>
+                <tr><th scope="row">设置</th><td>dp30 的配方从头训 30 万步；输入同 dpl1（顶部 + 两个腕部 + 两个指缝相机 + 状态），不要柱子相机，不要辅助头，每次执行 6 步。成功 = 杯底离桌 ≥ 2 cm 保持 2 s，并且杆穿过把手。每 1 万步验证（1–7 万步 12 个场景，8 万步起 30 个，种子 8900000 起，3 张 RTX PRO 4500）；30 万步再做 50 个测试场景（普通渲染 + 留出日真机外观）</td></tr>
+                <tr><th scope="row">进度</th><td>11-27 14:11 UTC 开始（RTX PRO 6000，约 2.1 万步/h），21:25 UTC 到 12 万步，预计 11-28 04:30 UTC 训完</td></tr>
+                <tr><th scope="row">验证（截至 11-27 21:25 UTC）</th><td>12 个场景（150 s）：1–7 万步成功 0, 0, 0, 0, 0, 0, 1；7 万步时 L 抓住 7、两手都抓住 6、钩弯好 9、穿过把手 1（60 cm 杆 1/4）。8–10 万步的 30 个场景还在跑</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script src="site.js"></script>
+</body>
+</html>
