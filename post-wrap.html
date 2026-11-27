@@ -1746,6 +1746,7 @@
             <h5 id="dp-real">真机</h5>
             <p>11-13（UTC 00:13–03:31）dp13 在两台真 PiPER 上跑了 15 次，都停在第一步：R 从桌上抓杆。R 抓住 1 次，另有 2 次可能抓住（待确认）；L 一次也没有抓到杆。</p>
             <p>11-20（UTC 19:39–20:23）两个只用 RGB 的策略 dp26 和 dp23 又跑了 12 次，还是只到 R 从桌上抓杆：dp23 能把 R 带到杆上方，但不会合爪；dp26 定位容易错，而且很容易在空中就早早合爪。下降过程中 R 的腕部画面在离桌约 12 mm 以下几乎看不出高度的区别。</p>
+            <p>11-27 只用实验室的 24" 杆和 2 m 网线训练的 dpl1 上了真机，两只手都能从桌上抓起杆：UTC 20:46 那次 24" 杆被两手抓起、抬起、搬到柱子旁，但 R 往下放时杆从指尖滑掉，没有绕上。今天两手都抓住的几次运行都在搬运或下放时掉了杆，见 <a href="#dp-real-dpl1">dpl1 · 实验室杆和网线</a>。</p>
             <div class="dp-runs">
               <details class="dp-run">
                 <summary><span class="dp-run__name">dp13 · 第一次上真机</span><span class="dp-run__meta">11-13 · 15 次运行 · 只到 R 的桌面抓取</span><span class="dp-run__result">R 抓住 1/15（另 2 次待确认），L 0</span></summary>
@@ -1937,6 +1938,41 @@
                     <img src="images/post-wrap/real/1120_202332_descent.webp" width="1950" height="414" loading="lazy" decoding="async" alt="20:23 那次 R 从离桌 125 mm 下到 4 mm 再张着悬停的腕部画面序列">
                     <figcaption>20:23（dp23）的整个下降：q3 离桌 125 mm（偏青）→ q11 4 mm，之后张着停在 4–10 mm，最后往旁边滑开。</figcaption>
                   </figure>
+                </div>
+              </details>
+              <details class="dp-run" id="dp-real-dpl1">
+                <summary><span class="dp-run__name">dpl1 · 实验室杆和网线</span><span class="dp-run__meta">11-27 · 24" 杆、--effort 5000 · 29 个查询</span><span class="dp-run__result">抓起、搬到柱子旁；下放时掉杆</span></summary>
+                <div class="page-prose__table">
+                  <table>
+                    <tbody>
+                      <tr><th scope="row">策略</th><td>dpl1（30 万步，loss 0.004）：只用实验室的两样东西生成数据——24 英寸 7 mm 红橙色塑料杆（540 条）和 2 m 绿色网线（561 条），柱子橙色。输入：顶部和两个腕部 RGB、两个指缝相机（腕部 D405 的画面转向指尖、放大 2.5 倍，192×192）和机器人状态；没有柱子相机，没有辅助输出，每次执行 6 步。仿真 50 个场景成功 35 个（24" 杆 20/28，网线 15/22），留出的真机外观 30/49</td></tr>
+                      <tr><th scope="row">部署</th><td>11-27 约 18:55 UTC。Runpod pod（RTX PRO 4500）上跑 train.dp.serve，经 HTTPS 代理连接；机器人端 real/dp_run.py 把腕部画面重映射成指缝相机。数据里的摆放（垫子刻度）：R 抓在左 42.7 / 下 38.0 cm，L 抓在左 79.4 / 下 40.4 cm，柱子在左 80.3 / 下 30.5 cm</td></tr>
+                      <tr><th scope="row">这次运行</th><td>服务端记录 20261127_204605（UTC 20:46）：24" 杆，夹爪 --effort 5000，29 个查询，约 2 s 一次（执行 6 步约 0.6 s，之后停下等下一次查询）</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="dp-run__note dp-run__note--end">
+                  <ul>
+                    <li><strong>成功的部分</strong>：R（q3–q9）和 L（q10–q14）先后下到桌面，在杆上合爪；q15–q17 两手一起把杆抬起；q18–q23 托着杆搬到柱子上方。</li>
+                    <li><strong>失败的部分</strong>：R 往下放的那一块（q23 → q24，第一步就动了 23.7 mm，两手距离从 +4 mm 拉到 +9 mm），杆从 R 的指尖滑出，掉在柱子旁的桌上，没有开始绕。夹爪全程没有张开。</li>
+                  </ul>
+                  <div class="media-gallery">
+                    <figure class="media-gallery__item media-gallery__item--wide">
+                      <div class="media-gallery__media">
+                        <video controls playsinline preload="metadata" aria-label="dpl1 真机 11-27 20:46：顶部相机，两手抓起 24 英寸杆搬到柱子旁，R 下放时掉杆">
+                          <source src="videos/real-dpl1-pick-top-20261127.mp4" type="video/mp4">
+                        </video>
+                      </div>
+                      <figcaption>顶部相机（策略看到的 640×360），2 倍速：每次查询存下的 2 帧（相隔约 0.1 s）按时间排，中间重复上一帧，所以画面每约 1 s（实际约 2 s）跳一下。角标是实际时间和查询号。</figcaption>
+                    </figure>
+                  </div>
+                  <p class="page-prose__label">今天真机上已知的问题</p>
+                  <ul>
+                    <li><strong>搬运中掉杆</strong>：今天两手都在桌面抓住的几次运行（服务端记录 8 次，24" 杆和网线，--effort 1000 和 5000），都在抬起、搬运或下放时有一只手的杆从指尖开口那一侧滑出，多数是 R 先掉（7 次里 5 次）；夹爪没有张开（宽度指令全程 2.7–3.4 mm）。</li>
+                    <li><strong>夹爪读数很小</strong>：在 7 mm 的杆和网线上闭合后读数只有 0.2–1.7 mm（仿真几何值 3 mm，仿真评测里 2.3–3.5 mm），宽度指令不变时还会慢慢降到 0.1 mm：杆夹在 TPU 鳍条指尖的最前端（杆轴离指尖末端 2.7 mm，那里鳍条只有 2–3 mm 厚），指尖被撑开，抓得很浅。--effort 5000 时读数只低 0.3–0.4 mm。</li>
+                    <li><strong>和仿真的差别</strong>：仿真是刚性平面指尖加固定 56 N 的摩擦上限，仿真评测里两手都抓住的 23 个场景在搬运中滑移 0.0 mm。真机上两手距离被拉开 +3…+20 mm（仿真 ≤ +1 mm：仿真手臂 7–14 mm 的跟随滞后把分开的指令吃掉了），手向内倾 18–38°，每块第一步跳 12–24 mm（仿真的滞后被学成了动作），块之间停约 1.4 s。</li>
+                    <li><strong>提出的方案</strong>（还没做）：dp_run 在两手都抓住时限制两手距离、去掉每块第一步的跳动、限速；指尖加防滑层或在末端加内凸边；抬起后让杆更深地进到指缝里；仿真按实测的夹持力和指尖深度建模、去掉动作里的滞后后重采数据。</li>
+                  </ul>
                 </div>
               </details>
             </div>
