@@ -68,6 +68,7 @@
               <a class="site-nav__link site-nav__link--sub" href="route-insert.html" aria-current="page">Route and Insert</a>
               <ul class="site-nav__sub site-nav__sub--deep">
                 <li><a class="site-nav__link site-nav__link--deep" href="route-insert.html#scripted-expert">Scripted Expert</a></li>
+                <li><a class="site-nav__link site-nav__link--deep" href="route-insert.html#diffusion-policy">Diffusion Policy</a></li>
               </ul>
             </li>
             <li>
@@ -116,8 +117,94 @@
                   <source src="videos/route-insert.mp4" type="video/mp4">
                 </video>
               </div>
-              <figcaption>标准场景（俯视）：1.1 m × 6 mm 网线绕过两根柱子，R → L 交接，插头插入网口 13.8 mm</figcaption>
+              <figcaption>11-19 版标准场景（俯视，旧网口）：1.1 m × 6 mm 网线绕过两根柱子，R → L 交接，插头插入网口 13.8 mm</figcaption>
             </figure>
+          </div>
+
+          <div class="page-prose" lang="zh-CN">
+            <h4 id="switch-version">11-25 – 11-26：真实的交换机、2 m 网线、一次连续插入</h4>
+            <ul>
+              <li><strong>目标换成实验室的交换机</strong>（用户）：TP-Link TL-SG605 五口交换机（99.8 × 98 × 25 mm），固定插中间的 3 号口；放在黑色垫子里面（原来的网口在垫子远边外 6–8 cm）：(−0.40, −0.065) ± 2.5 cm，朝向 30° ± 15°。渲染时加上金属屏蔽壳、导光柱、黑色内衬、金色触点、电源灯、侧面散热孔和脚垫。</li>
+              <li><strong>线</strong>：实验室的 2 m 绿色网线，7 mm，两头各 4 cm 的插头 → 数据里 1.9–2.1 m、6.5–7.5 mm，两头都建模。</li>
+              <li><strong>交接</strong>：试过让 R 把插头放到桌上、L 用桌面抓取去拿（用户提的）：R 只握 7 cm 时放不到 L 竖直抓取够得着的地方；握 15 cm 时那一段带着起始形状弯 80–130°，插头偏 12–17 cm → 用户选回空中交接（代码保留）。</li>
+              <li><strong>插入重写</strong>（用户：不要退回来重试、不要犹豫，贴着面滑到插进去为止）：仿真里插头的尖碰到交换机面板就停在面上，只有当前偏差在开口的间隙内（开口 12.2 × 12.54 mm，插头 11.68 × 11.94 mm，再加 1 mm 倒角）、角度 ≤ 3° 时才能往里走；进去之后侧壁限制横向，到底后锁住。专家每帧伺服：以 1 cm/s 往里推（指令最多超前插头实际深度 1.5 mm），同时横向按偏差对准；数据里一半的示范故意先偏 1.5–4 mm，碰到面板后偏差在 0.4 s 内消掉——插头贴着面板滑进开口，不会退回来。</li>
+            </ul>
+          </div>
+
+          <div class="media-gallery">
+            <figure class="media-gallery__item">
+              <div class="media-gallery__media">
+                <video controls playsinline preload="metadata" aria-label="新版标准场景：2 m 网线绕过两根柱子，空中交接，插进交换机">
+                  <source src="videos/route-insert-switch-top.mp4" type="video/mp4">
+                </video>
+              </div>
+              <figcaption lang="zh-CN">新版标准场景（11-26，俯视）：2 m × 7 mm 网线，R 抓起插头一端绕过第一根柱子，空中交给 L，L 绕过第二根柱子插进交换机 3 号口：13.8 mm 深，偏 0.01 mm、0°；仿真 64.6 s</figcaption>
+            </figure>
+            <figure class="media-gallery__item">
+              <div class="media-gallery__media">
+                <video controls playsinline preload="metadata" aria-label="交换机旁的近景：插头先偏 3 毫米碰到面板，贴着面板滑进网口">
+                  <source src="videos/route-insert-switch-jack.mp4" type="video/mp4">
+                </video>
+              </div>
+              <figcaption lang="zh-CN">同一次运行，交换机旁的近景：插头故意先偏 (3, 1) mm，碰到面板后贴着面板 1.2 s，滑进开口，整个插入 7.6 s</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="page-subsection" id="diffusion-policy" aria-labelledby="diffusion-policy-title">
+          <h3 class="page-subsection__title" id="diffusion-policy-title">Diffusion Policy</h3>
+
+          <div class="page-prose" lang="zh-CN">
+            <p>数据和训练按 Post Wrap 的做法（用户 11-26）：1/3 普通渲染 + 2/3 <a href="post-wrap.html#dp-data-reallook">真机外观</a>，专家的桌面抓取在固定高度；输入 = 顶部 + 两个腕部 RGB + 两个指缝相机（腕部画面放大 2 倍对着指尖，224×224）+ 状态，没有柱子相机（顶部 D415 只在右上角看到交换机，插入时还被 L 的手挡住），没有辅助头；只用 2 m 绿色网线，柱子多数橙色、少数白色；示范里没有犹豫、重复和静止帧。</p>
+
+            <h4>数据：route1</h4>
+            <ul>
+              <li>11-26 19:03 UTC 起 4 张 RTX PRO 6000。第一轮 16 个执行了的场景只成功约 1 个（一半的场景开局就跳过：找不到起始形状或交接方案）：带噪声的抓取让插头 / 线落在 TCP 外 1.5–4.6 mm；交接后 L 跟不上路径；插头被手指挡在 14 mm 中的 13.4 mm，0.5 mm 的锁定容差没锁上 → 抓取时手臂的噪声保持不变、交接时给的一方不动、被挡住后重新规划路径（最多 2 次）、插入前检查起点、锁定容差 1.5 mm。</li>
+              <li>第二轮：交接点离每根柱子至少 7 cm、接的一方够得着（≤ 0.53 m）；538 个被拒的交接方案里 446 个是 R 绕第一根柱子时关节跳变 &gt; 45° → 放宽偏航 ±90°、横滚 ±80° 的候选。之后执行了的场景约 90% 成功，每个 pod 每小时 35–40 条。</li>
+              <li>11-27 02:34 UTC 生成完：156 + 157 + 161 + 157 = 631 条成功示范（410 条真机外观，合并后 39.2 万帧）。其中一个 pod 渲染时有一个进程在 MPS 下出了 GPU 错误，同一 GPU 上 15 个进程全部跟着失败，这一份只剩 10 条 → 训练先在 484 条上开始，这份在 MPS 之外重新渲染后，13 万步时换成全部 631 条接着训。</li>
+            </ul>
+
+            <h4>训练：dpr1（进行中）</h4>
+            <p>dp30 的配方去掉辅助头，从头 30 万步，RTX PRO 6000，约 0.2 s/步：11-27 02:40 UTC 开始，12:11 UTC 在 13 万步换成 631 条（loss 连续，0.005），21:24 UTC 已到 28 万步，预计 21:40 UTC 训完。每 1 万步验证：12 个场景（种子 9900000 起，专家能做成的前 12 个），每个最多 120 s，每次执行 4 步，普通渲染。</p>
+          </div>
+
+          <div class="page-prose__table" lang="zh-CN">
+            <table>
+              <thead>
+                <tr><th scope="col">步数</th><th scope="col">插进去</th><th scope="col">R 抓住</th><th scope="col">L 接过插头</th><th scope="col">过第一根柱子</th><th scope="col">过第二根柱子</th><th scope="col">进入网口</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>1 万</td><td>0/15</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+                <tr><td>2 万</td><td>0/12</td><td>7</td><td>2</td><td>5</td><td>1</td><td>0</td></tr>
+                <tr><td>3 万</td><td>0/12</td><td>7</td><td>1</td><td>7</td><td>0</td><td>0</td></tr>
+                <tr><td>4 万</td><td>0/12</td><td>11</td><td>8</td><td>11</td><td>1</td><td>0</td></tr>
+                <tr><td>5 万</td><td>0/12</td><td>10</td><td>3</td><td>6</td><td>0</td><td>0</td></tr>
+                <tr><td>6 万</td><td>0/12</td><td>9</td><td>5</td><td>9</td><td>2</td><td>0</td></tr>
+                <tr><td>7 万</td><td>0/12</td><td>10</td><td>5</td><td>10</td><td>3</td><td>0</td></tr>
+                <tr><td>8 万</td><td>0/12</td><td>11</td><td>6</td><td>11</td><td>2</td><td>0</td></tr>
+                <tr><td>9 万</td><td>0/12</td><td>12</td><td>2</td><td>10</td><td>3</td><td>0</td></tr>
+                <tr><td>10 万</td><td>0/12</td><td>11</td><td>9</td><td>11</td><td>3</td><td>0</td></tr>
+                <tr><td>11 万</td><td>0/12</td><td>10</td><td>4</td><td>10</td><td>1</td><td>0</td></tr>
+                <tr><td>12 万</td><td>0/12</td><td>12</td><td>5</td><td>12</td><td>4</td><td>0</td></tr>
+                <tr><td>13 万</td><td>0/12</td><td>11</td><td>5</td><td>11</td><td>1</td><td>0</td></tr>
+                <tr><td>14 万</td><td>0/12</td><td>11</td><td>6</td><td>11</td><td>6</td><td>0</td></tr>
+                <tr><td>15 万</td><td>0/12</td><td>12</td><td>4</td><td>11</td><td>3</td><td>0</td></tr>
+                <tr><td>16 万</td><td>0/12</td><td>12</td><td>9</td><td>12</td><td>7</td><td>0</td></tr>
+                <tr><td>17 万</td><td>0/12</td><td>11</td><td>8</td><td>11</td><td>5</td><td>0</td></tr>
+                <tr><td>18 万</td><td>0/12</td><td>12</td><td>4</td><td>12</td><td>4</td><td>0</td></tr>
+                <tr><td>19 万</td><td>0/12</td><td>12</td><td>4</td><td>12</td><td>3</td><td>0</td></tr>
+                <tr><td>20 万</td><td>0/12</td><td>12</td><td>7</td><td>11</td><td>2</td><td>0</td></tr>
+                <tr><td>21 万</td><td>0/12</td><td>12</td><td>7</td><td>12</td><td>4</td><td>0</td></tr>
+                <tr><td>22 万</td><td>0/12</td><td>12</td><td>8</td><td>12</td><td>5</td><td>0</td></tr>
+                <tr><td>23 万</td><td>0/12</td><td>11</td><td>8</td><td>11</td><td>3</td><td>0</td></tr>
+                <tr><td>24 万</td><td>0/12</td><td>12</td><td>10</td><td>12</td><td>11</td><td>0</td></tr>
+                <tr><td>25 万</td><td>0/12</td><td>12</td><td>4</td><td>12</td><td>4</td><td>0</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="page-prose" lang="zh-CN">
+            <p>截至 11-27 21:24 UTC（26–28 万步还在验证）：还没有一次插进去，也没有一次进入网口。前两步已经稳定（R 抓住 11–12/12，绕过第一根柱子 10–12/12）；卡在交接和后半段：L 接过插头 4–10 个，绕过第二根柱子 1–11 个（24 万步最好：10 和 11），失败多是“没有交接”“掉了”和超时。1 万步时 15 个场景全是 R 在线上方 3–9 cm 合空。30 万步之后的测试还没定。</p>
           </div>
         </section>
       </section>
