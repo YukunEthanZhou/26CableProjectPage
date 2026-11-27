@@ -238,6 +238,64 @@
             </div>
           </div>
         </section>
+        <section class="page-subsection" id="robot-rod-tests" aria-labelledby="robot-rod-tests-title">
+        <h3 class="page-subsection__title" id="robot-rod-tests-title">Robot Rod Tests</h3>
+
+        <div class="page-prose" lang="zh-CN">
+        <p>人手绕柱实验的问题：保持时线圈背面被柱子挡住、手挡相机、加载曲率只能假设成 1/(R+r)。11-13 起（11-23 推到 main）改成两只 PiPER 自己做两个测试：<strong>弯杆-松手</strong>测塑性（κ<sub>s</sub> = M<sub>y</sub>/EI），<strong>悬臂抖动</strong>测弹性（EI/ρA）。边界条件由关节读数精确给出，D415 从上方看到保持中和松开后的整条杆。代码：<code>tools/plan_bend_release.py</code>（笔记本上离线规划路径和碰撞检查，每种杆约 6 min）→ <code>settings/real/bend_release/rod{30,46,61,200}.json</code> → <code>real/bend_release.py</code>（机器人电脑上执行、拍照录像）；步骤写在 <code>docs/PLASTICITY_BEND.md</code>。</p>
+
+        <h4>弯杆-松手（塑性）</h4>
+        <ol>
+        <li>纯弯曲：两只夹爪夹住杆上相距 L 的两点（跨度），在水平面内各沿圆弧移动、同时绕竖直轴各转 θ/2，整段跨度弯成曲率处处为 κ = θ/L 的圆弧。</li>
+        <li>理想弹塑性下松手后每一处回弹 κ<sub>s</sub>：κ ≤ κ<sub>s</sub> 时完全弹直，κ &gt; κ<sub>s</sub> 时剩下 θ<sub>res</sub> = θ − κ<sub>s</sub>L。每个跨度取几个弯角，量出松开后两条直尾段的夹角，就直接得到回弹 Δκ 对 κ 的曲线（拐点在 θ = κ<sub>s</sub>L，有硬化时斜率 β）。</li>
+        <li>做法：杆搭在打印的纸巾盒上（7.0 cm 高），两臂在盒子两侧夹住、抬起 2 cm、一起平移 5 cm 离开盒顶，以 20°/s 弯到目标角，保持 3 s（每个跨度另有 1 次 60 s），同时松开让杆落到垫子上；拍放好、抬起、保持末、松开 +0.5 s、+10 s、+30 s 的照片并全程录像。默认每个跨度 × 弯角 30 / 60 / 90 / 105° × 3 次 + 每个跨度 1 次长保持，随机顺序（18" 杆 52 次，约 1.3 h）。</li>
+        </ol>
+        </div>
+
+        <div class="page-prose__table" lang="zh-CN">
+        <table>
+        <thead>
+        <tr><th scope="col">几何限制（规划得出）</th><th scope="col">结果</th></tr>
+        </thead>
+        <tbody>
+        <tr><td>竖直夹爪在桌面高度只够得着 0.41 m，两臂够得着的区域不重叠</td><td>夹爪外倾 30–35° 才能在中间一起夹住杆</td></tr>
+        <tr><td>刚性夹持后每只夹爪只能绕竖直轴转 ±θ/2，外倾角跟着转</td><td>最多弯 105–115°（纸盒上 106–112°，3 cm 垫块约 120°）</td></tr>
+        <tr><td>4 cm 宽的鳍条指尖外倾这么多，最低点比杆轴低约 1.5 cm</td><td>杆不能平放在垫子上，要搭在至少约 2.5 cm 高的东西上</td></tr>
+        <tr><td>夹爪底座沿开合方向宽 16.4 cm，两只手靠不近</td><td>最大曲率约 12 /m（绕柱任务是 40–100 /m，只能靠柱子做）</td></tr>
+        <tr><td>2 m 的线穿过两个底座连线，尾段扫过的摩擦接近屈服</td><td>只把中间 0.60 m 直搭在盒上，两头各约 0.70 m 弯向显示器那侧平放</td></tr>
+        </tbody>
+        </table>
+        </div>
+
+        <div class="page-prose__table" lang="zh-CN">
+        <table>
+        <thead>
+        <tr><th scope="col">跨度 L</th><th scope="col">预计回弹角（κ<sub>s</sub> = 4 /m）</th><th scope="col">（κ<sub>s</sub> = 7 /m）</th><th scope="col">能弯到</th><th scope="col">最大曲率</th></tr>
+        </thead>
+        <tbody>
+        <tr><td>0.15 m</td><td>34°</td><td>60°</td><td>106°</td><td>12.3 /m</td></tr>
+        <tr><td>0.20 m</td><td>46°</td><td>80°</td><td>108°</td><td>9.4 /m</td></tr>
+        <tr><td>0.25 m</td><td>57°</td><td>100°</td><td>110°</td><td>7.7 /m</td></tr>
+        <tr><td>0.30 m</td><td>69°</td><td>120°</td><td>112°</td><td>6.5 /m</td></tr>
+        </tbody>
+        </table>
+        </div>
+
+        <div class="page-prose" lang="zh-CN">
+        <p>κ<sub>s</sub> 按人手实验的 4–7 /m 估计；主力是 0.15 和 0.20 m 的跨度，0.25 / 0.30 m 只有 κ<sub>s</sub> 偏小时才看得到残余弯曲。</p>
+
+        <h4>悬臂抖动（弹性）</h4>
+        <ol>
+        <li>一端夹住的悬臂第一阶频率 f<sub>1</sub> = (1.875²/2π)·√(EI/ρA)/L²：测 f<sub>1</sub> 得 EI/ρA，称重得 ρA，相乘得 EI，再 M<sub>y</sub> = κ<sub>s</sub>·EI。频率不受杆初始弯曲影响（静态下垂法最怕这个）。软指尖相当于把悬臂加长 ΔL：用 3–4 个悬臂长度拟合 f·(L + ΔL)² = 常数，同时得到 EI 和 ΔL。</li>
+        <li>做法：piper_left 在固定点竖直夹起平放在垫子上的杆（指尖离垫子约 0.8 mm），抬起 6 cm 同时让杆上翘 10°（竖直夹爪只能直线抬约 4 cm；上翘正好抵消杆尖下垂），TCP 在 60 ms 内横移 8 mm 再停住，杆自由振动 6 s，抖 4 次；piper_right 把 D405 举到杆尖斜上方（848×480 @ 90 fps），D415 60 fps 全程录。人只在每次之间按屏幕给的位置摆杆。</li>
+        <li>每种杆约 20 次：24"、2 m 线（只用一段）悬臂 0.41 / 0.35 / 0.29 / 0.23 m × 5，18" 0.41 / 0.36 / 0.31 / 0.26 m × 5，30 cm 三个长度 × 7。蒙特卡洛估计：从图像量出悬臂长度（约 ±1.5 mm）时 EI/ρA 约 ±2–3%，只用摆放位置（±3 mm）约 ±4–5%。悬臂不超过 0.42 m：再长自重弯矩接近屈服。</li>
+        </ol>
+
+        <p><span class="page-prose__label">现状（11-27）</span>：规划文件 rod30 / rod46（18"）/ rod61（24"）/ rod200（2 m 线，按 8 mm 规划）和执行脚本都在 main 上；真机记录（机器人电脑上的 <code>data/plastic_bend/</code>）还没有拿回来，两个测试的分析代码（松开后的转角、杆尖跟踪和衰减正弦拟合）也还没写，所以这里还没有测量结果。</p>
+        <p><span class="page-prose__label">代码</span>：上面 B / C 两种方法所在的 <code>sysid/plasticity</code>（形状测量、逐点回弹、DER 松手拟合、演示视频）11-27 从已退役的 wrap-primitive 分支合进 main（63c15a4）。</p>
+        </div>
+        </section>
+
       </section>
     </main>
   </div>
