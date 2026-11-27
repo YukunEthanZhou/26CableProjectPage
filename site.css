@@ -276,6 +276,16 @@ p.page-prose__label {
   }
 }
 
+/* tables of longer text (a change and its effect): every column wraps */
+.page-prose--wrap th,
+.page-prose--wrap td {
+  white-space: normal !important;
+}
+
+.page-prose--wrap th[scope="row"] {
+  width: 7rem;
+}
+
 .page-prose__figure {
   margin: 0.5rem 0 1rem;
 }

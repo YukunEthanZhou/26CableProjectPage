@@ -242,7 +242,7 @@
         <h3 class="page-subsection__title" id="robot-rod-tests-title">Robot Rod Tests</h3>
 
         <div class="page-prose" lang="zh-CN">
-        <p>人手绕柱实验的问题：保持时线圈背面被柱子挡住、手挡相机、加载曲率只能假设成 1/(R+r)。11-13 起（11-23 推到 main）改成两只 PiPER 自己做两个测试：<strong>弯杆-松手</strong>测塑性（κ<sub>s</sub> = M<sub>y</sub>/EI），<strong>悬臂抖动</strong>测弹性（EI/ρA）。边界条件由关节读数精确给出，D415 从上方看到保持中和松开后的整条杆。代码：<code>tools/plan_bend_release.py</code>（笔记本上离线规划路径和碰撞检查，每种杆约 6 min）→ <code>settings/real/bend_release/rod{30,46,61,200}.json</code> → <code>real/bend_release.py</code>（机器人电脑上执行、拍照录像）；步骤写在 <code>docs/PLASTICITY_BEND.md</code>。</p>
+        <p>人手绕柱实验的问题：保持时线圈背面被柱子挡住、手挡相机、加载曲率只能假设成 1/(R+r)。11-13 起（11-23 推到 main）改成两只 PiPER 自己做两个测试：<strong>弯杆-松手</strong>测塑性（κ<sub>s</sub> = M<sub>y</sub>/EI），<strong>悬臂抖动</strong>测弹性（EI/ρA）。边界条件由关节读数精确给出，D415 从上方看到保持中和松开后的整条杆。代码：<code>tools/<wbr>plan_bend_release.py</code>（笔记本上离线规划路径和碰撞检查，每种杆约 6 min）→ <code>settings/<wbr>real/<wbr>bend_release/<wbr>rod{30,46,61,200}.json</code> → <code>real/bend_release.py</code>（机器人电脑上执行、拍照录像）；步骤写在 <code>docs/PLASTICITY_BEND.md</code>。</p>
 
         <h4>弯杆-松手（塑性）</h4>
         <ol>
@@ -252,7 +252,7 @@
         </ol>
         </div>
 
-        <div class="page-prose__table" lang="zh-CN">
+        <div class="page-prose page-prose--wrap" lang="zh-CN"><div class="page-prose__table">
         <table>
         <thead>
         <tr><th scope="col">几何限制（规划得出）</th><th scope="col">结果</th></tr>
@@ -265,9 +265,9 @@
         <tr><td>2 m 的线穿过两个底座连线，尾段扫过的摩擦接近屈服</td><td>只把中间 0.60 m 直搭在盒上，两头各约 0.70 m 弯向显示器那侧平放</td></tr>
         </tbody>
         </table>
-        </div>
+        </div></div>
 
-        <div class="page-prose__table" lang="zh-CN">
+        <div class="page-prose page-prose--wrap" lang="zh-CN"><div class="page-prose__table">
         <table>
         <thead>
         <tr><th scope="col">跨度 L</th><th scope="col">预计回弹角（κ<sub>s</sub> = 4 /m）</th><th scope="col">（κ<sub>s</sub> = 7 /m）</th><th scope="col">能弯到</th><th scope="col">最大曲率</th></tr>
@@ -279,7 +279,7 @@
         <tr><td>0.30 m</td><td>69°</td><td>120°</td><td>112°</td><td>6.5 /m</td></tr>
         </tbody>
         </table>
-        </div>
+        </div></div>
 
         <div class="page-prose" lang="zh-CN">
         <p>κ<sub>s</sub> 按人手实验的 4–7 /m 估计；主力是 0.15 和 0.20 m 的跨度，0.25 / 0.30 m 只有 κ<sub>s</sub> 偏小时才看得到残余弯曲。</p>

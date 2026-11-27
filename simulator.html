@@ -210,6 +210,75 @@
             <figcaption>PD Plastic Deformation</figcaption>
           </figure>
         </div>
+        <section class="page-subsection" id="der-solver" aria-labelledby="der-solver-title">
+          <h3 class="page-subsection__title" id="der-solver-title">DER Solver Updates</h3>
+
+          <div class="page-prose" lang="zh-CN">
+            <p>11-26 合进 main（1d3aa68），同时同步到 5 个任务分支：整个 Newton 循环放进一个 kernel、Newton 停滞时提前停、CUDA 版 DER 的材料阻尼。用设置文件建的求解器默认用 fused kernel 和 0.01 N 的停滞判据；<code>NewtonDERSolver</code> 自己的默认值不变（循环、不提前停），所以求解器基准不受影响。</p>
+          </div>
+
+          <div class="page-prose page-prose--wrap" lang="zh-CN"><div class="page-prose__table">
+            <table>
+              <thead>
+                <tr><th scope="col">改动</th><th scope="col">内容</th><th scope="col">效果</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Fused Newton kernel<br><span class="speed-use">der/fused_newton.py</span></td><td>Newton 循环原来的 19 个 kernel 拆成设备函数，放进一个 kernel：每个 world 一个 256 线程的 block，各阶段按线程跨步循环、块内同步，banded PCG 也在块内做；带状分解可以分成 P 段并行（各段内部 + 分隔行的 Schur 补，块三对角）。只用于单 world + banded PCG + 没有势能项的情况，其余（多 world、超过 125 个粒子的长线、带粘性的杆）退回循环</td><td>和循环逐位相同（3 个测试场景 300 步后位置差 0.0 m）。真实场景（种子 440000，12 s）每仿真秒：笔记本 4060 上循环 4.72 → 4.40 s，fused 3.84 s，分 4 段 3.67–3.74 s；H100 上原版 3.60 → fused 分 4 段 2.46 s（−32%）。瓶颈是 FP64 吞吐（消费级卡和 RTX PRO 6000 只有 1/64）：每次迭代里带状分解 30%、组装 DER 项 27%</td></tr>
+                <tr><td>Newton 停滞时停止<br><span class="speed-use">der.newton_stall_tolerance</span></td><td>最大的梯度分量低于 0.01 N、且上一次更新只减掉不到 30% 时就停止（循环和 fused 都有；0 = 关）</td><td>原因：桌面抓取（种子 440000，t 2.5–6.5 s）82% 的子步用满 12 次上限，残差停在 4–6e-3 N、线搜索步长每次减半；按能量分解是摩擦项带着模型没覆盖的曲率（静摩擦半径 μN/k<sub>f</sub> 约 0.1 µm，而每步位移约 0.1 mm，是一个锥面），IPC 式的 2 倍半径平滑也没用。停下后桌面抓取那一段 6.7 → 4.2 s/仿真秒（<strong>快 37%</strong>），前 20 s 快 22%，杆和 40 次上限的参考解相差 0.2 mm 以内（同一设置跑两次本身就差平均 0.17 mm、最多 3.7 mm）；全部改成 4 次上限会差到平均 0.8 mm、最多 13 mm，没用</td></tr>
+                <tr><td>Kelvin-Voigt 粘性阻尼<br><span class="speed-use">der.viscous_time</span></td><td>CUDA 版 DER 原来没有材料阻尼：60 cm 杆一端夹住，自由端每秒的摆幅 271、243、220 … 141 mm，换成完全收敛的解也一模一样，阻尼全来自后向欧拉的数值阻尼（1.7 Hz、dt 1/600 时约 0.9%），步长减半衰减率就从 0.093 变成 0.059 /s → 按 CPU 杆的写法加粘性：以步初的形状为静止形状再组装一次弹性项，系数 3μA/dt、3μI/dt、μJ/dt；τ = 3μ/E，阻尼比 ζ = ωτ/2，只作用于弯曲和扭转</td><td>同一根杆 8 s 后摆幅 260 → 24 mm（不加 141 mm），步长减半 32 mm；和 CPU 杆的结果一致（1 个和 2 个 world 的测试）。任务视频用 τ = 0.02 s；实际值以后从悬臂抖动测（见 <a href="parameter-identification.html#robot-rod-tests">Robot Rod Tests</a>）</td></tr>
+              </tbody>
+            </table>
+          </div></div>
+        </section>
+
+        <section class="page-subsection" id="solver-benchmark" aria-labelledby="solver-benchmark-title">
+          <h3 class="page-subsection__title" id="solver-benchmark-title">Rod Solver Benchmark</h3>
+
+          <div class="page-prose" lang="zh-CN">
+            <p>11-23 – 11-24（给 RSS 摘要做的，<code>tools/bench_rod_solvers.py</code>，11-27 合进 main）：同一根杆、同样的时间预算比较几种杆的求解器。杆 = 绕柱任务的塑料杆（30.5 cm × 4.8 mm，E 376 MPa，G 145 MPa，1610 kg/m³，61 个粒子），一端固定，h = 1/600 s，在 RTX 4090 上跑。对比：我们的 DER（banded PCG，GPU）、同一 DER 换成 Jacobi 预条件 PCG、Newton 物理引擎的 VBD 杆（按 Newton 自己的映射设刚度，质量和惯量取杆段的）、PBD 的直接刚杆求解器和 XPBD（CPU，pypbd）、Stable Cosserat Rods（官方 GPU 代码 YarnBall，自写了无界面的测试壳）。“偏差” = 和完全收敛的 DER 的平均位置差。</p>
+          </div>
+
+          <div class="page-prose page-prose--wrap" lang="zh-CN"><div class="page-prose__table">
+            <table>
+              <thead>
+                <tr><th scope="col">测试</th><th scope="col">结果</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>摆动 1 s，精度对时间</td><td>DER 12 次 Newton 每帧 10.0 ms、收敛（1 次 Newton 4.0 ms、差 1 µm）；256 个 world 一起 17.7 ms/帧。PBD 直接求解 1 次迭代单核 1.42 ms/帧、只差 0.010 mm（独立的模型也对得上）。VBD 同样的时间（29–46 次迭代）差 303–312 mm，20000 次迭代（每帧 7 s）仍差 159 mm；XPBD 10 次 319 mm、200 次 252 mm；Stable Cosserat Rods 默认 8 次几乎不动（所以看起来只差 19 mm），迭代数增加时不单调，同样时间差 226–323 mm</td></tr>
+                <tr><td>为什么 VBD 不收敛</td><td>每步从带重力的惯性预测开始，没把它消掉就停了 → 整体偏软；Newton 自带的 example_cable_bend_stiffness（未修改）在它默认的 10 次迭代下垂度是关节链静力解的 6.3–6.7 倍，100 次 1.16–1.35 倍</td></tr>
+                <tr><td>塑性（M<sub>y</sub> 0.006 N·m）</td><td>给 VBD 的关节加上和我们 DER 一样的理想塑性径向返回后比较：DER 永久弯曲 87.15°（精确）；VBD 同样时间总弯角差 4–6°，但形状差 225 mm；Jacobi PCG 即使每次 Newton 只做 1 次 CG 也要 28–60 ms/帧（线性解不收敛时 Newton 会跑满 12 次），超出预算，弯角差 67°</td></tr>
+                <tr><td>静态悬臂（和 elastica 比）</td><td>收敛的 DER 在 Γ = ρAgL³/EI = 0.1–30 时差 2.4–4.7%（Γ = 100 时 11%，时间内没静止）；我们默认的 Newton 容差（2e-3）在 Γ = 1 时差 13%（靠近静止时容差带来的偏差，如实报告）；VBD 10 / 100 / 1000 次迭代差几百到几千 %，或直接垂下</td></tr>
+              </tbody>
+            </table>
+          </div></div>
+
+          <div class="media-gallery">
+            <figure class="media-gallery__item">
+              <div class="media-gallery__media">
+                <img src="images/simulator/bench_swing_pareto.webp" width="915" height="722" loading="lazy" decoding="async" alt="摆动 1 秒：各求解器每帧用时与相对收敛 DER 的平均偏差">
+              </div>
+              <figcaption lang="zh-CN">摆动 1 s：每帧用时（10 个子步）对偏差，虚线是实时</figcaption>
+            </figure>
+            <figure class="media-gallery__item">
+              <div class="media-gallery__media">
+                <img src="images/simulator/bench_cantilever.webp" width="843" height="586" loading="lazy" decoding="async" alt="静态悬臂：各求解器相对 elastica 的误差随 Gamma 变化">
+              </div>
+              <figcaption lang="zh-CN">静态悬臂：杆尖位置 H/W 相对 elastica 的误差</figcaption>
+            </figure>
+            <figure class="media-gallery__item">
+              <div class="media-gallery__media">
+                <img src="images/simulator/bench_matched_elastic.webp" width="995" height="599" loading="lazy" decoding="async" alt="同样时间预算下 1 到 256 个 world 的平均偏差">
+              </div>
+              <figcaption lang="zh-CN">同样的时间预算（以 DER 每帧用时为准），1–256 个 world：平均偏差</figcaption>
+            </figure>
+            <figure class="media-gallery__item">
+              <div class="media-gallery__media">
+                <img src="images/simulator/bench_matched_plastic.webp" width="980" height="599" loading="lazy" decoding="async" alt="同样时间预算下塑性弯曲的永久弯角误差">
+              </div>
+              <figcaption lang="zh-CN">同样的时间预算，塑性：永久弯角的误差</figcaption>
+            </figure>
+          </div>
+        </section>
       </section>
     </main>
   </div>

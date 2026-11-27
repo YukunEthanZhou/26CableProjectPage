@@ -109,7 +109,7 @@
             <p>11-25 新任务（用户：“先弯折 rod，然后把弯成的钩去穿过杯把手，提起来，参考提瓶脚本”）。脚本专家：和 <a href="bottle-lift.html">Bottle Lift</a> 一样，R 捏住塑料杆，L 把杆绕 R 的指尖弯成一个 J 形钩；L 接过杆身，让钩横着穿过 3D 打印杯子的把手（钩所在的平面朝杯子的径向，钩腿沿把手方向），沿一条介于水平和钩腿方向之间的线滑进去，杆身竖在把手旁边；下降和滑入按钩腿的实际位置伺服；然后竖直提起，直到杯子最低点离桌 30 mm。杯子 0.12 kg，把手孔 x 39.9–65 mm、z 20.5–69.9 mm。随机场景里变的是杯子的位置和朝向、杆长（30 / 60 cm）和材料。</p>
           </div>
 
-          <div class="page-prose__table" lang="zh-CN">
+          <div class="page-prose page-prose--wrap" lang="zh-CN"><div class="page-prose__table">
             <table>
               <thead>
                 <tr><th scope="col">发现</th><th scope="col">怎么处理</th></tr>
@@ -122,7 +122,7 @@
                 <tr><td>钩斜着转 20° 或浅 20 mm 穿进去，提起时会从把手上滑掉（标准场景也会）</td><td>默认不转、只贴着 3 mm（代码保留）</td></tr>
               </tbody>
             </table>
-          </div>
+          </div></div>
 
           <div class="page-prose" lang="zh-CN">
             <p><span class="page-prose__label">测试</span>：同一版代码、调平后的场景，标准场景 + 种子 0–11：12/13 提起，只有种子 7（60 cm，关节余量只有 3–4°）失败。代码在 cup-hook-lift 分支（primitives/cup.py、simulate/cup_task_env.py、train/cup/）。</p>
@@ -169,7 +169,7 @@
             <h4>训练：dpc1（进行中）</h4>
           </div>
 
-          <div class="page-prose__table" lang="zh-CN">
+          <div class="page-prose page-prose--wrap" lang="zh-CN"><div class="page-prose__table">
             <table>
               <tbody>
                 <tr><th scope="row">设置</th><td>dp30 的配方从头训 30 万步；输入同 dpl1（顶部 + 两个腕部 + 两个指缝相机 + 状态），不要柱子相机，不要辅助头，每次执行 6 步。成功 = 杯底离桌 ≥ 2 cm 保持 2 s，并且杆穿过把手。每 1 万步验证（1–7 万步 12 个场景，8 万步起 30 个，种子 8900000 起，3 张 RTX PRO 4500）；30 万步再做 50 个测试场景（普通渲染 + 留出日真机外观）</td></tr>
@@ -177,7 +177,7 @@
                 <tr><th scope="row">验证（截至 11-27 21:25 UTC）</th><td>12 个场景（150 s）：1–7 万步成功 0, 0, 0, 0, 0, 0, 1；7 万步时 L 抓住 7、两手都抓住 6、钩弯好 9、穿过把手 1（60 cm 杆 1/4）。8–10 万步的 30 个场景还在跑</td></tr>
               </tbody>
             </table>
-          </div>
+          </div></div>
         </section>
       </section>
     </main>
