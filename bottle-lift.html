@@ -74,6 +74,7 @@
               <a class="site-nav__link site-nav__link--sub" href="bottle-lift.html" aria-current="page">Bottle Lift</a>
               <ul class="site-nav__sub site-nav__sub--deep">
                 <li><a class="site-nav__link site-nav__link--deep" href="bottle-lift.html#scripted-expert">Scripted Expert</a></li>
+                <li><a class="site-nav__link site-nav__link--deep" href="bottle-lift.html#diffusion-policy">Diffusion Policy</a></li>
               </ul>
             </li>
           </ul>
@@ -109,6 +110,74 @@
                 </video>
               </div>
               <figcaption>标准场景：30 cm × 4.8 mm 塑料杆弯成 131° 的钩，一次插进瓶口，瓶子提起 86 mm（倾斜 2°）</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="page-subsection" id="diffusion-policy" aria-labelledby="diffusion-policy-title">
+          <h3 class="page-subsection__title" id="diffusion-policy-title">Diffusion Policy</h3>
+
+          <div class="page-prose" lang="zh-CN">
+            <p>11-24 起把 Post Wrap 的 DP 流程（dp30 的配方：clean 专家、去掉静止帧、2/3 <a href="post-wrap.html#dp-data-reallook">真机外观</a>、从头 30 万步）搬到提瓶任务上。输入：顶部、两个腕部和一个对着瓶子的相机（Post Wrap 里的柱子相机改成对着瓶子）+ 机器人状态；没有绕圈的辅助头，柱子不贴胶带。评测成功 = 瓶子提起 ≥ 5 cm 并保持 2 s。</p>
+
+            <h4>专家抗干扰</h4>
+            <p>第一轮数据给一半的示范加执行噪声（关节 0.3°），专家就不行了：前 21 个场景无噪声 17 个提起、带噪声只有 6 个（插入时钩尖在瓶口旁边、偏 3 mm 以上、推的时候倾斜 8° 以上；弯钩时“只能绕 50–110°”）。噪声让静止的手偏约 3 mm（中位，p90 9 mm），插入时 5.0 / 8.8 mm（无噪声 3.3 / 4.4）。第一轮停掉，专家改成闭环，同时不许出现犹豫的动作（用户）。</p>
+          </div>
+
+          <div class="page-prose__table" lang="zh-CN">
+            <table>
+              <thead>
+                <tr><th scope="col">改动</th><th scope="col">内容</th><th scope="col">效果</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>弯钩</td><td>腕部奇异点附近（J5 −7°）一个 5° 的路径点要 J4 +21° / J6 −25°，超过单步上限 → 关节中点仍在路径 3 mm / 4° 以内时接受大一点的步；抓之后重新规划失败就退回抓之前那份规划的关节角</td><td>带噪声的种子从绕不动到 150°；噪声下一个场景提起 89 mm</td></tr>
+                <tr><td>插入</td><td>原来按 4 mm 一段平滑移动（走走停停）→ 每帧伺服：按 push_speed 平稳下降，横向按钩尖偏差对准瓶口；进瓶口之后手从进入时<strong>测到的</strong> TCP 竖直往下，并把测到的 TCP 拉回这条线（最多偏 10 mm）；钩尖还没对准时下降不低于一个锥面（太偏就抬手）；进入的容许偏差 = 瓶口半径 − 杆半径 − 1.5 mm</td><td>原先进瓶口后还伺服杆和瓶口平面的交点：杆被瓶颈卡住、交点几乎不动，横向指令越积越大，手横走 40–70 mm、瓶子倾斜 8–9°；改后无噪声 TCP 和目标完全重合，噪声下插入倾斜 0.27°</td></tr>
+                <tr><td>撑住和提起</td><td>拉紧撑住和提起合成一段平滑的动作（加速度 0.05 m/s²），不再分段</td><td>没有停顿</td></tr>
+                <tr><td>试过、退回的</td><td>弯钩时给 J5 留 2.5° 余量：钩弯成接近发卡形（162°），卡在瓶颈里，数据里“钩尖在瓶口旁边”从 8% 升到 31%；推时扶正瓶子：没有明显好处</td><td>都关掉（代码保留）</td></tr>
+                <tr><td>最后一版的成功率</td><td>10 个测试种子：无噪声 7、噪声 4、恒定关节偏差 7、慢速（80°/s）7；第二轮数据里无噪声 58/63（92%）、带噪声 32/56（57%）</td><td>偏差大的时候（宽 56 mm 的 U 形钩）推不到底，没修</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="page-prose" lang="zh-CN">
+            <h4>数据</h4>
+            <ul>
+              <li><strong>瓶子的颜色</strong>（用户：要覆盖新瓶子，包括接近透明的）：25% 任意颜色，其余在琥珀、深琥珀、绿、深绿、透明、蓝里抽（亮度 ±30%）；60% 画成透明玻璃（透光率 0.3–0.92，透明瓶 0.6–0.95）。评测时颜色照抽，但瓶子画成不透明的。</li>
+              <li><strong>第一轮</strong>（11-24，3 张 RTX PRO 6000）：两个 pod 在场景结束渲染时显存不够（23 个进程 + 快照 + 渲染器 &gt; 96 GB），MPS 下所有进程跟着出错；留下 638 条提起的示范后用户叫停。之后采集时不渲染，渲染放到后处理，进程遇到致命 CUDA 错误就退出、由看守脚本重启。</li>
+              <li><strong>第二轮</strong>（11-24 – 11-25，4 个 pod）：1282 条（869 条真机外观），83.0 万帧，去掉静止帧后留 74.5%。</li>
+            </ul>
+
+            <h4>训练和评测：dpb2</h4>
+          </div>
+
+          <div class="page-prose__table" lang="zh-CN">
+            <table>
+              <tbody>
+                <tr><th scope="row">训练</th><td>11-25 03:47–20:15 UTC（约 16 h 30 min），RTX PRO 6000，从头 30 万步，loss 0.002</td></tr>
+                <tr><th scope="row">结果</th><td>30 个验证场景 0/30；50 个测试场景普通渲染 7/50，留出日真机外观 5/50</td></tr>
+                <tr><th scope="row">各阶段（普通渲染 / 真机外观）</th><td>L 抓住约 49/50，两手都抓住 48，钩弯好 50/50。评测里的“进入瓶子”判得太松（瓶颈外侧的点也算）：按瓶子真实的内腔（瓶颈半径 10.5 mm、瓶身 30 mm）重算，“进入”40 → 进瓶颈 15 → 进瓶身 15 → 提起 7；真机外观 36 → 10 → 9 → 6</td></tr>
+                <tr><th scope="row">主要失败</th><td>钩没对准瓶口：钩从瓶子<strong>外面</strong>滑下去，手停在按压的高度一直等到超时，不会重新对准。手的高度和专家一样（离瓶底 206–235 mm，专家 207–233），进入时的偏差 9–27 mm（专家中位 8 mm、p90 15）。专家的 60 条示范里钩每次都进到瓶身（最深处中位 39 mm），在瓶颈里只停 1.6 s，进入后 15 s 提起，从没失手 → 数据里没有“没对准后怎么补救”的状态</td></tr>
+                <tr><th scope="row">现状（11-27）</th><td>没有继续训练。可能的方向（未定）：数据里加入对不准后重新对准的示范；评测也画透明瓶子；给策略更长的历史或按压方向的提示</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="media-gallery">
+            <figure class="media-gallery__item">
+              <div class="media-gallery__media">
+                <video controls playsinline preload="metadata" aria-label="dpb2 测试场景 7950033：钩插进瓶子，瓶子提起 74 mm">
+                  <source src="videos/bottle-dpb2-7950033.mp4" type="video/mp4">
+                </video>
+              </div>
+              <figcaption lang="zh-CN">dpb2 30 万步，测试场景 7950033（成功）：钩进到瓶身，瓶子提起 74 mm。评测轨迹在本地按透明瓶重新渲染，两个看瓶子的相机，3 倍速</figcaption>
+            </figure>
+            <figure class="media-gallery__item">
+              <div class="media-gallery__media">
+                <video controls playsinline preload="metadata" aria-label="dpb2 测试场景 7950019：钩从瓶子外面滑下去，一直到超时">
+                  <source src="videos/bottle-dpb2-7950019.mp4" type="video/mp4">
+                </video>
+              </div>
+              <figcaption lang="zh-CN">测试场景 7950019（失败，最常见的一种）：钩从瓶口外侧滑下去，手停在按压的高度直到 150 s 超时，瓶子没动</figcaption>
             </figure>
           </div>
         </section>
