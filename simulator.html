@@ -279,6 +279,27 @@
             </figure>
           </div>
         </section>
+
+        <section class="page-subsection" id="sim-updates-1203" aria-labelledby="sim-updates-1203-title">
+          <h3 class="page-subsection__title" id="sim-updates-1203-title">Simulator Updates (11-28 – 12-03)</h3>
+
+          <div class="page-prose page-prose--wrap" lang="zh-CN"><div class="page-prose__table">
+            <table>
+              <thead>
+                <tr><th scope="col">改动</th><th scope="col">内容</th><th scope="col">效果 / 状态</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>指尖胶带<br><span class="speed-use">11-28，a58ac9a</span></td><td>真机指尖内侧贴满黑色胶带 → 仿真里胶带是单独的接触面（contact.gripper_tape：形状 + 摩擦系数），场景包里画出胶带</td><td>摩擦先按 3.0、夹持上限 240 N；11-29 改成 1.0 / 80 N（3.0 时杆被指尖带着走，绕柱 8/20、网线 7/19）</td></tr>
+                <tr><td>调平的照片桌<br><span class="speed-use">11-28，8b34c1f</span></td><td>所有设置文件都换成调平后的照片桌面场景（Difix3D 场景调平后重新烘焙桌面照片层）</td><td>桌面抓取的固定高度在调平的桌上处处一样</td></tr>
+                <tr><td>性能分析<br><span class="speed-use">12-01</span></td><td>单进程分析一帧的时间：杆的隐式求解占 56–89%（带状线性求解和不可伸长投影两个串行 kernel）</td><td>比实时慢 3.6–4.3 倍（0.6 m 杆、挂杯），2 m 网线慢 12.7–14.6 倍。步长最多可到 1/480 s（每帧快 14–18%，绕柱和挂杯各 9/10）；1/360 s 时挂杯 0/10，不用。另两项设置（banded_partitions 4 约 −14%，inextensible_tolerance 1e-6 约 −8%）只各测了 1 个场景，还没采用</td></tr>
+                <tr><td>矩形截面<br><span class="speed-use">12-02，4e39bf1</span></td><td>DER 的矩形截面回到 main：der.cross_section "rectangular"，半宽 a / b，弯曲刚度 4a³b/3，扭转常数按 Saint-Venant</td><td>给扁线（接近长方形）绕柱的任务用</td></tr>
+                <tr><td>按朝向的接触<br><span class="speed-use">12-02 / 12-03，70429ed、b92ed59</span></td><td>非圆截面的接触半径取截面沿接触法向的伸出量（矩形 a|s1| + b|s2|，椭圆 √(a²s1² + b²s2²)）；第二步加上接触产生的扭矩，接触半径随该步内的扭转变化</td><td>默认关（der.oriented_contact）</td></tr>
+                <tr><td>扁线绕柱<br><span class="speed-use">12-02，212b51b</span></td><td>一个各向异性的任务：扁线（近似长方形截面）绕柱子，要考虑线的朝向</td><td>模型和脚本专家在做</td></tr>
+                <tr><td>V 槽支架<br><span class="speed-use">12-02，6396596</span></td><td>把杆架离桌面的 V 槽底座（杆中心离桌 55 mm，指尖贴桌时杆在手指中段下 1 cm），有可打印的 STL 和仿真用的凸体</td><td>12-03 起所有任务改成从支架起始、握在手指中段（走线已做，绕柱和挂杯在做）</td></tr>
+              </tbody>
+            </table>
+          </div></div>
+        </section>
       </section>
     </main>
   </div>

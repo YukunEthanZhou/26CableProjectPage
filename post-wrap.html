@@ -1109,6 +1109,30 @@
                   </table>
                 </div>
               </details>
+              <details class="dp-run" id="dp-data-lab3">
+                <summary><span class="dp-run__name">实验室物体第三批 → 注入失败、精细段放慢</span><span class="dp-run__meta">11-28 – 12-04 · 数据生成 · 专家 lab_*_v → lab_*_d → lab_*_e</span><span class="dp-run__result">第三批 1171 条；lab_*_e 小跑杆 85%、网线 68%</span></summary>
+                <div class="dp-run__note">
+                  <p>dpl1 上真机后（杆在搬运中从指尖滑出，见 <a href="#dp-real-slip">夹爪滑脱</a>），专家和数据按几条新规则改：每个精确步骤到达时都带偏差、再看着相机修正；修正只能来自相机看得到的东西；不要可变的等待；过程中随机注入失败（掉杆、没夹上）并示范怎么恢复，失败那段训练时遮挡；精细段放慢；示范里不允许连续两帧不动；训练只用最新一批数据。第三批用 lab_*_v 专家训成 <a href="#dp-train-dpl3">dpl3</a>；lab_*_d / lab_*_e 还只是小跑，整批没开。</p>
+                </div>
+                <div class="page-prose__table">
+                  <table>
+                    <thead>
+                      <tr><th scope="col">改动</th><th scope="col">内容</th><th scope="col">为什么 / 效果</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>指尖胶带<br><span class="speed-use">11-28 → 11-29</span></td><td>真机指尖内侧贴满黑色防滑胶带；仿真里胶带作为单独的接触面，先按 μ 3.0、夹持上限 240 N，11-29 改成 μ 1.0、80 N（指尖 3 mm 不变），以后都用这个数</td><td>用户：贴了胶带“实际上还是会滑脱杆”。20 个种子的对照（24" 杆，旧专家）：旧摩擦 19、μ 1.0 14、μ 1.5 12、μ 3.0 8；新专家 + μ 1.0 19/20。网线旧专家：旧摩擦 16/19，μ 3.0 7/19——摩擦太大时杆被指尖带着走</td></tr>
+                      <tr><td>lab_*_v：不等、看相机<br><span class="speed-use">11-29，dpl3</span></td><td>去掉专家里所有可变等待：重抓前不等杆静止（下一次抓取慢 1.5 倍靠近，按腕部相机 10 Hz、1.5 mm 误差跟着杆）；合爪后、松手后、搬运每段、每笔之后都不停；搬运贴柱时边移边每 0.1 s 看间隙；缠绕时“被挡”改看杆在柱子上的接触角，不按 TCP 落后多少判</td><td>示范里不该有犹豫和重复；判断只用相机看得到的信息</td></tr>
+                      <tr><td>第三批数据<br><span class="speed-use">11-29</span></td><td>lab24c / lab2mc：24" 杆 594 条（专家 594/696），2 m 网线 577 条（577/782），共 1171 条，全部从桌面起始；胶带 μ 1.0 / 80 N，杆色混合（真机实测色为主，lab 四色为辅）；约 $146</td><td>只用这一批训 dpl3，不和第一批（dpl1 的数据）混</td></tr>
+                      <tr><td>lab_*_d：注入失败<br><span class="speed-use">12-01 – 12-02</span></td><td>15% 的示范随机掉一次杆，30% 在空中掉杆（搬运 40%、笔画 60%），15% 的抓取没夹上（偏高 12–25 mm，每条最多 2 次）；重抓慢 1.5 倍、照样带到达偏差；恢复的动作都先在仿真快照里试，只在原来会失败的地方生效；注入失败那段写进 mask_spans，训练时那些步的动作不进 loss</td><td>真机上掉杆后策略不会补救——数据里从来没有掉杆。小跑：code_i 杆 29/40、网线 29/39；加了恢复后（d2dc1ba）杆 36/40、网线 27/37</td></tr>
+                      <tr><td>lab_*_e：精细段放慢、每帧都动<br><span class="speed-use">12-03 – 12-04</span></td><td>精细段（抓取下降、搬运贴柱、坐稳）TCP ≤ 10 mm/s、≤ 6°/s；绕圈笔画、补绕、到预位姿、松手后退不放慢；每帧都动由动作生成保证（匀速不低于 8 mm/s 或 6°/s），新数据不再跑去掉静止帧。重抓修复（5d09bd7）：空手慢慢上抬等杆停稳，空中对齐画小圈，不再往深处推过杆</td><td>精细段要让相机看清；“不动”的帧会让策略学会一直等（见 <a href="#dp-data-vis">去掉静止帧</a>）。小跑（2 × RTX 4090）：杆 34/40 = 85%（改前 27/40）；网线 19/28 = 68%（另有 12 条因为进程中途退出没跑完）。网线没到 80%，整批还没开</td></tr>
+                      <tr><td>V 槽支架起始<br><span class="speed-use">12-03 起的规则</span></td><td>以后所有任务的起始改成杆架在两个 V 槽支架上（杆中心离桌 55 mm），抓取握在手指中段、握深随机；固定高度的桌面抓取只用于杆掉到桌上以后</td><td>绕柱还没做（等网线过 80% 之后）；走线已经做了（见 <a href="route-insert.html#diffusion-policy">Route and Insert</a>）</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="dp-run__note dp-run__note--end">
+                  <p>还没定的：真机上绕到最后 L 的 J6 椭圆盘撞到柱子（见 <a href="#dp-real-1128">11-28 – 12-03</a>）。专家 20 条示范里 J6 盘离柱子最近 64 mm，夹爪底座中位 33 mm、有 1 条到 2.8 mm；方案（等用户定）是下伸和松手后退也查余量，夹爪底座对柱子的余量 8 → 15 mm。</p>
+                </div>
+              </details>
             </div>
 
             <h5>Train</h5>
@@ -1640,6 +1664,20 @@
                       <tr><th scope="row">修改</th><td><a href="#dp-data-lab">实验室两样东西的数据</a>（1101 条，2/3 真机外观）；输入顶部 + 两个腕部 RGB + 两个指缝相机 + 机器人状态，不要柱子相机，不要辅助头；每次执行 6 步（原来 4 步，用户）；其余同 dp30 的配方</td></tr>
                       <tr><th scope="row">结果</th><td>11-27 12:17 UTC 训完，loss 0.004，0.205 s/步。lab 场景 50 个（种子 3300000 起，360 s，执行 6 步）：普通渲染 35/50（24" 杆 20/28，网线 15/22；到柱子 49，绕到 ≥ 0.5 圈 36；失败：回合走完但不算成功 10、超时 5；7 个回合丢过抓），留出日真机外观 30/50（24" 杆 14/28，网线 16/22，丢抓 12）；按场景比较：只有普通渲染成功 12、只有真机外观成功 8、都成功 22。没有做每 1 万步的验证</td></tr>
                       <tr><th scope="row">真机</th><td>11-27 上真机：两只手都能从桌上抓起杆，24" 杆搬到了柱子旁，但下放时掉杆，见 <a href="#dp-real-dpl1">dpl1 真机</a></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+
+              <details class="dp-run" id="dp-train-dpl3">
+                <summary><span class="dp-run__name">dpl3 · 实验室物体第三批</span><span class="dp-run__train">17 h 05 min · RTX PRO 6000</span><span class="dp-run__meta">11-29 – 11-30 · 从头 30 万步 · 第三批 1171 条 · 配方同 dpl1</span><span class="dp-run__result">e50 28/50，真机外观 22/50</span></summary>
+                <div class="page-prose__table">
+                  <table>
+                    <tbody>
+                      <tr><th scope="row">修改</th><td>只用<a href="#dp-data-lab3">第三批数据</a>（lab24c + lab2mc，1171 条，专家 lab_*_v、胶带 μ 1.0 / 80 N、杆色混合；去掉静止帧后 634,027 步，85.2%），不和 dpl1 的数据混；输入、网络和开关同 dpl1（顶部 + 两个腕部 + 两个指缝相机，不要辅助头）</td></tr>
+                      <tr><th scope="row">结果</th><td>11-30 16:32 UTC 训完，loss 0.004。lab 场景 50 个（种子 3300000 起，可和 dpl1 成对）：普通渲染 28/50（24" 杆 14/28，网线 14/22；到柱子 49，绕到 ≥ 0.5 圈 30；失败：动作做完没绕成 13、超时 9；6 个回合丢过抓），留出日真机外观 22/50（杆 10/28，网线 12/22；丢抓 11）。没做每 1 万步的验证</td></tr>
+                      <tr><th scope="row">问题</th><td>不比 dpl1 好：和 dpl1 同种子成对，普通渲染只有 dpl1 成功 19、只有 dpl3 成功 12（p = 0.28），真机外观 17 对 9（p = 0.17）。评测条件也变了（lab_rods_v 场景、混合杆色、新摩擦），不是单纯换模型。12-03 准备了上真机的命令（摆放同 dpl1），还没有结果</td></tr>
+                      <tr><th scope="row">之后的规则</th><td>11-30 起评测和真机每次查询都执行 4 步（原来 6 步，不重训）；验证开 MPS、每个检查点 12 个场景；12-01 起训练支持遮挡注入失败的那段（mask_spans → action_masked，被遮挡的动作不进 loss）</td></tr>
                     </tbody>
                   </table>
                 </div>
@@ -2198,6 +2236,60 @@
                     <li><strong>和仿真的差别</strong>：仿真是刚性平面指尖加固定 56 N 的摩擦上限，仿真评测里两手都抓住的 23 个场景在搬运中滑移 0.0 mm。真机上两手距离被拉开 +3…+20 mm（仿真 ≤ +1 mm：仿真手臂 7–14 mm 的跟随滞后把分开的指令吃掉了），手向内倾 18–38°，每块第一步跳 12–24 mm（仿真的滞后被学成了动作），块之间停约 1.4 s。</li>
                     <li><strong>提出的方案</strong>（还没做）：dp_run 在两手都抓住时限制两手距离、去掉每块第一步的跳动、限速；指尖加防滑层或在末端加内凸边；抬起后让杆更深地进到指缝里；仿真按实测的夹持力和指尖深度建模、去掉动作里的滞后后重采数据。</li>
                   </ul>
+                </div>
+              </details>
+
+              <details class="dp-run" id="dp-real-slip">
+                <summary><span class="dp-run__name">夹爪滑脱</span><span class="dp-run__meta">真机录像 · 顶部 D415 · 原速</span><span class="dp-run__result">抬起时杆从 R 的指尖滑出</span></summary>
+                <div class="dp-run__note dp-run__note--end">
+                  <div class="media-gallery">
+                    <figure class="media-gallery__item media-gallery__item--wide">
+                      <div class="media-gallery__media">
+                        <video controls playsinline preload="metadata" aria-label="真机顶部相机：两手从桌上抓起 24 英寸杆，抬起后杆从 R 的指尖滑出，一端落回桌面">
+                          <source src="videos/real-gripper-slip-top.mp4" type="video/mp4">
+                        </video>
+                      </div>
+                      <figcaption>机器人端的顶部 D415 录像（原速，15 fps）。R（画面左边）和 L（靠柱子的一边）先后在桌上抓住 24" 杆；两手一起抬起后，杆从 R 的指尖滑出，这一端落回桌面，杆斜挂在 L 手里。</figcaption>
+                    </figure>
+                  </div>
+                  <ul>
+                    <li><strong>不止这一次</strong>：11-27 dpl1 两手都在桌上抓住的 7 次运行，7 次都在抬起、搬运或下放时有一只手掉杆（R 先掉 5 次），夹爪指令全程没有张开（见 <a href="#dp-real-dpl1">dpl1 · 实验室杆和网线</a>）。</li>
+                    <li><strong>贴防滑垫也一样</strong>：同一天又试了两次，指尖贴黑色防滑垫（μ 约 3）后好一些，但 L 仍然掉；两次都是两手的距离比合爪时长了约 9 mm 时掉（375.8 → 385.2 mm；393.9 mm 之后 +9 / +19 mm）。11-28 用户给指尖内侧贴满黑色胶带，11-29：“实际上还是会滑脱杆”。</li>
+                    <li><strong>原因</strong>：两只机械臂是刚的，杆又几乎不能伸长，两手被拉开多少，杆就得在某一只手里滑多少——摩擦再大也会滑。仿真里两手的距离几乎不变（手臂的跟随滞后把分开的指令吃掉了），真机上每块动作的第一步会跳 12–24 mm，两手被拉开 3–20 mm。</li>
+                    <li><strong>修法</strong>（还没写进 dp_run）：两手都抓住后限制两手的距离，去掉每块动作第一步的跳动。数据这边加了随机掉杆和重抓的示范（<a href="#dp-data-lab3">lab_*_d</a>），仿真胶带摩擦定为 μ 1.0。</li>
+                  </ul>
+                </div>
+              </details>
+
+              <details class="dp-run" id="dp-real-handlift">
+                <summary><span class="dp-run__name">用手托起之后能绕到半圈</span><span class="dp-run__meta">真机录像 · 顶部 D415 · 2 倍速</span><span class="dp-run__result">人手托起杆 → 搬到柱子 → 绕到约半圈</span></summary>
+                <div class="dp-run__note dp-run__note--end">
+                  <div class="media-gallery">
+                    <figure class="media-gallery__item media-gallery__item--wide">
+                      <div class="media-gallery__media">
+                        <video controls playsinline preload="metadata" aria-label="真机顶部相机：R 从桌上抓住杆，人手托起杆，L 在空中抓住另一端，两手搬到柱子绕了约半圈">
+                          <source src="videos/real-hand-lift-half-turn-top.mp4" type="video/mp4">
+                        </video>
+                      </div>
+                      <figcaption>机器人端的顶部 D415 录像，2 倍速（约 1 分钟）。R 先在桌上抓住杆；人手把杆中段托起来，L 在空中抓住另一端；人手放开后两手把杆搬到柱子旁，L 绕到柱子的另一侧，大约绕了半圈。</figcaption>
+                    </figure>
+                  </div>
+                  <p>说明：抬起这一步（真机上最容易滑脱的地方）由人手帮过去以后，后面的搬运和绕圈在真机上能做到约半圈。抬起和搬运中的滑脱是现在真机上的主要问题（见 <a href="#dp-real-slip">夹爪滑脱</a>）。</p>
+                </div>
+              </details>
+
+              <details class="dp-run" id="dp-real-1128">
+                <summary><span class="dp-run__name">11-28 – 12-03 · 推理服务和真机运行</span><span class="dp-run__meta">去噪 16 步、二值夹爪、执行 4 步、本机推理、RTC</span><span class="dp-run__result">绕到最后 J6 盘撞柱子</span></summary>
+                <div class="page-prose__table">
+                  <table>
+                    <tbody>
+                      <tr><th scope="row">推理服务</th><td>11-28：去噪 100 → 16 步（离线比较和 100 步差 1.3 mm，快 4.3 倍）；夹爪默认二值（开到 70 mm / 关到 0）。11-30：每次执行 4 步；加了 RTC（实时分块：执行当前块时就算下一块）。12-02：推理服务改在机器人 PC 本机跑（real/serve_local.sh），不经 Runpod 代理</td></tr>
+                      <tr><th scope="row">12-02 运行</th><td>dpl1 30 万步、本机推理、同步执行：运行正常。开 RTC（replace 模式）后出现没有意义的扭动（掉杆更多）、合爪后又张开两三次、轻撞桌面 → 不用</td></tr>
+                      <tr><th scope="row">绕圈阶段</th><td>12-02 的两次运行（dpl1 30 万步，本机推理；机器人端记录 20261202_highlift 下的 153130、162557）进入了绕圈阶段，绕到最后 L 的 J6 椭圆盘撞到柱子。仿真 e50 里 L 的 J6 + 法兰盘离柱子的最小距离中位约 105 mm（p5 42–61 mm），dpl1、dpl3 各只有 1 个回合贴到柱子；夹爪底座离柱 ≤ 5 mm 的有 3–9 个回合；专家里 J6 盘最近 64 mm（方案见 <a href="#dp-data-lab3">数据生成</a>）</td></tr>
+                      <tr><th scope="row">R 的抓取朝向</th><td>12-03 用户：R 每次都斜着、朝显示屏的方向去抓，改校准几度后抓不准。怀疑 R 关节 1 的零位（每差 1° 抓点偏 6.6 mm），但 11-27 真机上 R 的抓取朝向 −5…+16° 都在数据范围内，这个解释不够，还在查</td></tr>
+                      <tr><th scope="row">还没做</th><td>dpl3 上真机（命令和摆放已准备，同 dpl1）；dp_run 里限制两手距离、去掉每块第一步的跳动</td></tr>
+                    </tbody>
+                  </table>
                 </div>
               </details>
             </div>
